@@ -66,6 +66,7 @@ firmware:
 
 kexts: toolchain firmware
 	$(MAKE) -C $(KEXTS) ROOT=$(ROOT) test all
+	$(MAKE) -C kexts/AMDACP70Mic ROOT=$(ROOT) test all
 
 efi:
 	$(SCRIPTS)/build-usb.sh efi
@@ -86,6 +87,7 @@ usb:
 
 check:
 	$(MAKE) -C $(KEXTS) ROOT=$(ROOT) test
+	$(MAKE) -C kexts/AMDACP70Mic ROOT=$(ROOT) test
 	@if command -v reuse >/dev/null; then reuse lint; else echo "reuse not installed, skipping (uv tool install reuse)"; fi
 	@ov=$$(find $(BUILD)/work/OpenCore/Utilities/ocvalidate -name ocvalidate.linux 2>/dev/null | head -1); \
 	if [[ -n "$$ov" && -f $(OUT)/EFI/OC/config.plist ]]; then chmod +x "$$ov"; "$$ov" $(OUT)/EFI/OC/config.plist; \

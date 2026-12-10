@@ -109,15 +109,31 @@ That's byte-for-byte the same size Linux uploads, split the same way.
 | [m7hta/krackan-radeon-macos](https://github.com/m7hta/krackan-radeon-macos) | RDNA 3.5 GPU stack (IOAccelerator/Metal side) | Multi-license, PolyForm Noncommercial on some parts | Noncommercial parts can't be relicensed. Keep any port of those parts separate. |
 | [acidanthera/AppleALC](https://github.com/acidanthera/AppleALC) | HDA codec layouts | BSD-3-Clause | Codec pin data only. AppleALC itself is broken on Tahoe. |
 
+## Microphones: AMDACP70Mic
+
+The internal microphones are digital (PDM) mics wired to the AMD Audio Coprocessor. On this laptop it's ACP 7.x (`1022:15e2` rev 0x72); Linux drives it with `snd_acp70` and `snd_acp_pdm`.
+
+[Game-5040/acp6x-pdm-macos](https://github.com/Game-5040/acp6x-pdm-macos) (MIT) already does this on an HP with ACP 6.x (rev 0x62): a kext maps BAR0, sets up a DMA ring and copies samples on a 10 ms timer, and a userspace CoreAudio HAL plugin presents them as a 2-channel 48 kHz input. [`kexts/AMDACP70Mic`](../kexts/AMDACP70Mic) keeps that design and moves it to ACP 7.x, using AMD's Linux ACP code, which is dual-licensed `GPL-2.0-only OR BSD-3-Clause` (we use the BSD side):
+
+| What | ACP 6.x port | ACP 7.x (Linux `sound/soc/amd/acp/`) |
+|---|---|---|
+| Init | none | power on, `ACP_CONTROL=1`, soft reset, `ACP_ZSC_DSP_CTRL`=0 (`acp-legacy-common.c`) |
+| DMIC ring window | `0x4000000` | `0x4C00000` (`amd.h`, `acp-pdm.c`) |
+| DMIC page-table slot | scratch + 0 | scratch + `0x6000` (`acp-platform.c`) |
+| Address translation | group 1 only | groups 1, 2, 5 at 4K pages, then `ATU_CTRL=1` |
+| PDM/WOV registers, interrupts | `0x2C04`-`0x2C68`, `0x1A00`… | unchanged |
+
+Status: builds and links as a `KEXTBUNDLE`, 14 host tests pass (including a check that the `0x6000` slot matches the `0x4C00000` window), and it is in the EFI. The kext matches the PCI ID and refuses revisions outside 0x70-0x72. Not tested on hardware. After macOS is installed, run `kexts/AMDACP70Mic/hal/build-hal-plugin.sh` on the Mac to build and install the HAL plugin (it needs the macOS SDK). If DMA runs but the samples are silent, the SMN clock divider Linux sets in `acp70.c` is the first thing to add.
+
 ## Roadmap, easiest first
 
 | # | Driver | Linux source | Starting point | Notes |
 |---|---|---|---|---|
 | 1 | Bluetooth firmware (RTL8922A) | `btrtl`, `btusb` | written here | **Built, in the EFI, untested.** Unnecessary if the Wi-Fi/BT card is swapped. |
-| 2 | Microphones (AMD ACP PDM, `1022:15e2` rev 0x72) | `snd_acp_pci`, `snd_pci_ps` | acp6x-pdm-macos | Written for rev 0x62. Register offsets need checking against rev 0x72. |
+| 2 | Microphones (AMD ACP 7.x PDM, `1022:15e2` rev 0x72) | `snd_acp_pci` + `snd_acp70` + `snd_acp_pdm` | acp6x-pdm-macos (MIT) + AMD's dual-licensed Linux ACP code | **Built (`AMDACP70Mic.kext`), in the EFI, untested.** Needs the HAL plugin built on macOS after install. See below. |
 | 3 | Audio (Conexant SN6140 over HDA) | `snd_hda_intel` + Conexant codec | SimpleHDA generic mode (`-shdavd`) | **In the EFI, untested.** No AppleALC layout for codec `0x14f11f87`. Fallbacks: VoodooHDA, or a new AudioDriverKit driver. |
 | 4 | GPU (Radeon 820M, GC 11.5.3, MP1 14.0.5) | `amdgpu` | krackan-radeon-macos (targets GC 11.5.2) | Get display and backlight working before Metal. Months of work. |
-| 5 | Wi-Fi (RTL8922AE) | `rtw89` | itlwm / WTLWireless IO80211 headers | Biggest job. Swapping in a MediaTek MT7922/MT7925 or Intel card is far cheaper. |
+| 5 | Wi-Fi (RTL8922AE) | `rtw89` | itlwm / WTLWireless IO80211 headers | Biggest job. Swapping in a MediaTek MT7925 (WTLWireless) is far cheaper. See [GPU and Wi-Fi feasibility](14-gpu-and-wifi-feasibility.md). |
 | – | Sleep | – | – | **Skipped.** The firmware only offers Modern Standby, and macOS needs S3. No driver can fix that. |
 
 The GPU and mic IP versions come from the running Linux system (`/sys/class/drm/card*/device/ip_discovery`) and `lspci -nn`.

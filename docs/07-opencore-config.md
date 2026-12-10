@@ -48,6 +48,7 @@ The order is computed from each kext's dependencies, so `Lilu` comes first and p
 | VoodooI2C, VoodooI2CHID | ✅ | the ELAN06FA touchpad |
 | BlueToolFixup | ✅ | lets macOS 12+ use a non-Apple Bluetooth controller. From [acidanthera/BrcmPatchRAM](https://github.com/acidanthera/BrcmPatchRAM)'s release. |
 | RealtekBTFirmware | ✅ | our own: uploads the RTL8922A patch firmware, see [Porting drivers](08-porting-drivers.md) |
+| AMDACP70Mic | ✅ | our own: internal microphones on the AMD ACP 7.x, see [Porting drivers](08-porting-drivers.md) |
 | SimpleHDA | ✅ | HDA audio on Tahoe (Lilu plugin), used in generic mode, see below |
 
 ### About SimpleHDA

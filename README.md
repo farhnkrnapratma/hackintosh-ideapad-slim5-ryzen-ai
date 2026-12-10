@@ -47,6 +47,7 @@ The touchpad and battery reading are uncertain. See [Compatibility and limitatio
 11. [Booting and troubleshooting](docs/11-booting-and-troubleshooting.md): reading the logs, errors seen so far
 12. [Status and next steps](docs/12-status-and-next-steps.md): what happened so far, what's left
 13. [References](docs/13-references.md)
+14. [GPU and Wi-Fi feasibility](docs/14-gpu-and-wifi-feasibility.md): how far the Radeon 820M and RTL8922AE are from a macOS driver
 
 ## Quick start
 

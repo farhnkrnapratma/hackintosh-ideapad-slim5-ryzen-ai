@@ -1,6 +1,6 @@
 # 13. References
 
-[← Previous: Status and next steps](12-status-and-next-steps.md) · [Index](../README.md)
+[← Previous: Status and next steps](12-status-and-next-steps.md) · [Index](../README.md) · [Next: GPU and Wi-Fi feasibility →](14-gpu-and-wifi-feasibility.md)
 
 ## Guides and docs
 

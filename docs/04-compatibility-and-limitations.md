@@ -21,12 +21,12 @@ Legend: ✅ expected to work · ⚠️ unknown or partial · ❌ does not work
 | CPU power management | ⚠️ | No native AMD power management. `DummyPowerManagement` keeps macOS from panicking, but clocks and battery life will be worse than on Linux. |
 | GPU (Radeon 820M) | ❌ no acceleration | No driver. macOS falls back to the firmware framebuffer: one fixed resolution, no Metal, slow UI, no brightness control. There's an early RDNA 3.5 driver project for Strix Point and a Krackan fork, but neither lists this GPU (`1002:1902`). |
 | External display (HDMI) | ❌ | Needs a GPU driver. |
-| Wi-Fi (Realtek RTL8922AE) | ❌ | **No macOS driver exists** for Realtek Wi-Fi 7 PCIe cards. The only drivers out there are for Linux (`rtw89`). Options: swap the M.2 card for a MediaTek MT7925/MT7922 (supported by the community WTLWireless kext), or use a USB Wi-Fi/Ethernet adapter. Intel cards (AirportItlwm) are another common swap. |
+| Wi-Fi (Realtek RTL8922AE) | ❌ | **No macOS driver exists** for Realtek Wi-Fi 7 PCIe cards. The only drivers out there are for Linux (`rtw89`). Options: swap the M.2 card for a MediaTek MT7925 (supported on Tahoe by the community WTLWireless kext, which also gives Bluetooth), or use a USB Wi-Fi/Ethernet adapter. Intel cards with AirportItlwm are another option, but its official releases stop at Sonoma 14.4. See [GPU and Wi-Fi feasibility](14-gpu-and-wifi-feasibility.md). |
 | Bluetooth (Realtek) | ❌ | Same story as Wi-Fi. A card swap to MediaTek or Intel fixes both. |
 | Ethernet | n/a | None built in. Use a USB adapter (RTL8153 based ones are usually plug and play). |
 | Audio, speakers and headphones (Conexant SN6140) | ⚠️ untested | Tahoe dropped AppleHDA, and AppleALC has no layout for this codec (`0x14f11f87`). The EFI now carries SimpleHDA in its generic VoodooHDA mode (`-shdavd`), which needs no layout. Expect it to work at best with lower quality than native AppleHDA. |
 | Audio, HDMI | ❌ | Needs the GPU driver. |
-| Internal microphones (AMD ACP PDM) | ❌ | No driver. One community project wrote its own for a similar ACP block (acp6x-pdm-macos), untested here. |
+| Internal microphones (AMD ACP 7.x PDM) | ⚠️ untested | Our own `AMDACP70Mic.kext` (ported from acp6x-pdm-macos to the ACP 7.x register map in Linux `sound/soc/amd/acp`) is in the EFI. It also needs a CoreAudio HAL plugin that can only be built on macOS, after install (`kexts/AMDACP70Mic/hal/build-hal-plugin.sh`). |
 | Keyboard | ✅ | VoodooPS2Controller. |
 | Touchpad (ELAN06FA, I²C) | ⚠️ | VoodooI2C + VoodooI2CHID in polling mode (`-vi2c-force-polling`), because GPIO interrupts on AMD aren't supported. Expect it to work but feel a bit laggy. Bring a USB mouse for the install. |
 | NVMe drives | ✅ | Both SSDs should work natively. NVMeFix helps with power management. The WD SN5000S is DRAM-less, which is fine. |

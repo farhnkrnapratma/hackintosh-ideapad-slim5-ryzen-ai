@@ -17,6 +17,8 @@
 | Kext toolchain on Linux | Working: MacKernelSDK + apple-libdispatch + ld64 from cctools-port, needs only `cmake` from the distro. |
 | Bluetooth (RealtekBTFirmware) | Built and linked as a proper kext, in the EFI with BlueToolFixup. Untested on hardware. |
 | Audio (SimpleHDA, generic mode) | In the EFI (downloaded at build time). Untested on hardware. |
+| Microphones (AMDACP70Mic) | Ported to ACP 7.x, built and linked, in the EFI. Needs the HAL plugin built on macOS. Untested on hardware. |
+| GPU, Wi-Fi | Not ported. See [GPU and Wi-Fi feasibility](14-gpu-and-wifi-feasibility.md). |
 | Third USB (current) | Rebuilt with all of the above: 512 MiB ESP + HFS+ BaseSystem. **Not boot-tested yet.** |
 | macOS installed | No |
 
@@ -35,6 +37,8 @@
 11. Got a kext toolchain running on Kali: ld64 from cctools-port, plus apple-libdispatch built locally because Kali doesn't package libdispatch or BlocksRuntime. Worked around upstream LLVM's `__cxa_atexit` destructors with a small shim.
 12. Added a root `Makefile`, REUSE licensing (MIT OR Apache-2.0, GPL-2.0-or-later for the ported kext), BlueToolFixup, and SimpleHDA in generic mode for audio.
 13. Third flash with all of that.
+14. Ported the ACP microphone driver (acp6x-pdm-macos) to the ACP 7.x register map from AMD's Linux code, added it to the EFI, and wrote a feasibility study for the GPU and Wi-Fi.
+15. Fourth flash.
 
 ## Next steps
 
@@ -43,6 +47,7 @@
 - [ ] Get to the recovery UI. Check that the touchpad or a USB mouse works.
 - [ ] Check the Bluetooth kext log (`log show --predicate 'eventMessage CONTAINS "RealtekBTFirmware"'`) and whether Bluetooth shows up.
 - [ ] Check audio output with SimpleHDA in generic mode.
+- [ ] After install: build the mic HAL plugin on macOS (`kexts/AMDACP70Mic/hal/build-hal-plugin.sh`) and check the internal mic.
 - [ ] Get network through a USB Ethernet adapter.
 - [ ] Install to the Intel 760p (back up the Fedora install on it first).
 - [ ] Copy the EFI to the internal ESP once macOS boots from the SSD.
@@ -50,7 +55,7 @@
 - [ ] USB port map (USBToolBox) for this laptop.
 - [ ] Battery reading: check if the EC needs ECEnabler-style patches.
 - [ ] Try porting the Krackan RDNA 3.5 driver to the 820M (`1002:1902`).
-- [ ] Consider swapping the Wi-Fi card for a MediaTek MT7925/MT7922 (WTLWireless) or an Intel card.
+- [ ] Consider swapping the Wi-Fi card for a MediaTek MT7925 (WTLWireless: Wi-Fi, native menu and Bluetooth on Tahoe). Check first that the card is socketed, not soldered.
 
 ## Known issues in this repo
 

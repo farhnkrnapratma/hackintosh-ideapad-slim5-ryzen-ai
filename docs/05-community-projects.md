@@ -39,7 +39,7 @@ Why it matters:
 | Project | Hardware |
 |---|---|
 | [watchthelight-labs/WTLWireless](https://github.com/watchthelight-labs/WTLWireless) | MediaTek MT7925 (Wi-Fi 7 + BT), with the native Wi-Fi menu on Tahoe |
-| [jigyanshu-codes/WTLWireless](https://github.com/jigyanshu-codes/WTLWireless) | Fork for MediaTek MT7902 / MT7921 / MT7922 |
+| [jigyanshu-codes/WTLWireless](https://github.com/jigyanshu-codes/WTLWireless) | Fork that claims MediaTek MT7902 / MT7921 / MT7922 support. Upstream WTLWireless says those cards are not supported, so treat this as unverified. |
 
 Nothing exists for Realtek RTL8922AE, so swapping the M.2 card is the only way to get built-in wireless.
 
