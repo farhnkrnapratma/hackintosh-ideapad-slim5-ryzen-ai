@@ -1,0 +1,4 @@
+# Everything the scripts download or generate, including the SMBIOS serial (build/smbios.txt)
+build/
+__pycache__/
+*.pyc
