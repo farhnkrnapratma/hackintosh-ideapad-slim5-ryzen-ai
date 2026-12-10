@@ -132,6 +132,16 @@ Whitelisting the region (`MmioWhitelist`) would bring the whole 2 GiB back into 
 
 **Fix: [FlashRuntimeMap.efi](../drivers/FlashRuntimeMap).** The real problem is granularity. The firmware describes the whole `0x80000000`-`0xFFFFFFFF` window as one runtime MMIO descriptor, and `DevirtualiseMmio` works per descriptor: all 2 GiB or nothing. Only the top of it is used at runtime (SPI flash and FCH registers). FlashRuntimeMap is a small UEFI driver (plain C, built with clang + lld-link, no EDK2) that wraps `gBS->GetMemoryMap`. OpenCore installs its own override before loading drivers from `config.plist`, so FlashRuntimeMap sees the map after `DevirtualiseMmio` and splits the descriptor: `0x80000000`-`0xFDFFFFFF` stays non-runtime, `0xFE000000`-`0xFFFFFFFF` (32 MiB) gets `RUNTIME` back. boot.efi's kernel area stays small, and the firmware's NVRAM code finds its flash mapped. On non-Apple boots OpenCore doesn't devirtualise anything, so the driver changes nothing. Its split logic has host tests (`make -C drivers/FlashRuntimeMap test`).
 
+## Problem 5: crossed circle after launchd (HFS+ partition)
+
+**What you see:** with `FlashRuntimeMap.efi`, booting **macOS Base System (external)** gets much further. The verbose log shows the USB found as root (`Got boot device ... SanDisk 3.2Gen1`, `hfs: mounted macOS Base System on device b(1, 5)`), then `load_init_program: attempting to load /sbin/launchd` and `VM Swap Subsystem is ON`. Then the crossed circle and the `support.apple.com/mac/startup` link are drawn over the text.
+
+The ACPI errors around it (`\_SB.ALIB`, `\_SB.ACAD._PSR`, `AE_AML_NO_RETURN_VALUE`) are common on AMD laptops and not fatal by themselves.
+
+**What it means:** the kernel side works now: no page fault, NVRAM is fine, the root volume mounts and launchd starts. The failure is in early userspace. The most likely cause is the boot method itself: since macOS 11, Apple's installers and Internet Recovery always boot `BaseSystem.dmg` as an authenticated ramdisk (with its chunklist), and a raw `dd` copy of its HFS+ volume isn't a supported way to start Tahoe's recovery.
+
+**Next step:** the USB now carries both. `com.apple.recovery.boot/` is back on a 2 GiB ESP, so the standard DMG entry can be tried with the memory fixes in place (see [Building the USB](10-building-the-usb.md#the-layout-used-now)).
+
 ## Other entries in the picker
 
 | Entry | What it is |

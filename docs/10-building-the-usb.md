@@ -2,24 +2,25 @@
 
 [← Previous: Downloading the recovery image](09-downloading-recovery.md) · [Index](../README.md) · [Next: Booting and troubleshooting →](11-booting-and-troubleshooting.md)
 
-## The usual Linux method, and why it failed here
+## The usual Linux method
 
-Dortania's Linux instructions are simple: one FAT32 partition holding `EFI/` and `com.apple.recovery.boot/BaseSystem.dmg`. OpenCore boots the DMG directly.
+Dortania's Linux instructions are simple: one FAT32 partition holding `EFI/` and `com.apple.recovery.boot/BaseSystem.dmg`. OpenCore boots the DMG directly. Since macOS 11 this is also how Apple's own installers boot: `boot.efi` loads `BaseSystem.dmg` as a ramdisk and checks it against the chunklist.
 
-That was the first version of this USB. On this laptop it fails with a crossed-out circle (details in [Booting and troubleshooting](11-booting-and-troubleshooting.md)). Booting a DMG means the whole ~1 GB image is loaded into RAM as a ramdisk. Apple's `boot.efi` then needs about 2.4 GB of **contiguous** memory below 4 GB for the kernel area. This laptop's firmware splits that low memory with reserved regions and a 2 GB MMIO window at `0x80000000`, so the allocation fails.
+The first version of this USB used it and failed with a crossed-out circle. At first that looked like the ~1 GB ramdisk not fitting in low memory, so the USB moved to a raw HFS+ partition instead. It turned out the real cause was the firmware's runtime MMIO windows inflating boot.efi's kernel area ([problem 3](11-booting-and-troubleshooting.md#problem-3-macos-base-system-still-shows-the-crossed-circle)). With `DevirtualiseMmio` and [FlashRuntimeMap](../drivers/FlashRuntimeMap) the kernel area is ~1.2 GiB even with the ramdisk, which fits in the 1.6 GiB free block. The raw HFS+ partition, on the other hand, got the kernel all the way to `launchd` and then stopped with the crossed circle in userspace ([problem 5](11-booting-and-troubleshooting.md#problem-5-crossed-circle-after-launchd-hfs-partition)), which points at it not being a supported way to boot Tahoe's recovery.
 
 ## The layout used now
 
-The recovery system goes on its own HFS+ partition, the way a Mac-made installer looks:
+Both options are on the stick, so either can be picked in the OpenCore menu:
 
 | Partition | Size | Type | Label | Contents |
 |---|---|---|---|---|
-| 1 | 512 MiB | EFI System (`EF00`), FAT32 | `OPENCORE` | `EFI/BOOT`, `EFI/OC`, boot logs |
+| 1 | 2 GiB | EFI System (`EF00`), FAT32 | `OPENCORE` | `EFI/BOOT`, `EFI/OC`, `com.apple.recovery.boot/` (BaseSystem.dmg + chunklist), boot logs |
 | 2 | ~2.5 GiB | Apple HFS+ (`AF00`) | `macOS Base System` | the contents of `BaseSystem.dmg` |
 
-The kernel is read from the partition like a normal disk, with no ramdisk.
+- The DMG entry shows up as **OPENCORE (dmg)** / "macOS Base System (dmg)" depending on OpenCore's naming. This is the one to try first.
+- The HFS+ entry shows up as **macOS Base System (external)**.
 
-The rest of the stick is left empty. Any USB of 4 GB or more fits.
+The rest of the stick is left empty. Any USB of 8 GB or more fits.
 
 ## Getting the HFS+ partition out of the DMG
 

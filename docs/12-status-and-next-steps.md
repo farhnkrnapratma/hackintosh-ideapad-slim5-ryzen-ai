@@ -22,7 +22,8 @@
 | Third/fourth USB | Boot-tested: still the crossed circle. boot.efi wanted ~2.7 GiB of contiguous low memory because the firmware marks big MMIO windows as runtime ([problem 3](11-booting-and-troubleshooting.md#problem-3-macos-base-system-still-shows-the-crossed-circle)). |
 | Fifth/sixth USB | `DevirtualiseMmio = true`. Boot-tested: boot.efi now works and the **kernel starts**, then panics after ~0.4 s on a firmware NVRAM read ([problem 4](11-booting-and-troubleshooting.md#problem-4-kernel-panic-about-04-s-after-start)). |
 | Seventh USB | Minimal EFI + emulated NVRAM: OpenCore hangs loading `OpenVariableRuntimeDxe.efi`. |
-| Eighth USB (current) | Minimal EFI + `DevirtualiseMmio` + our `FlashRuntimeMap.efi`. **Not boot-tested yet.** |
+| Eighth USB | Minimal EFI + `DevirtualiseMmio` + `FlashRuntimeMap.efi`. Boot-tested: kernel boots fully and starts launchd from the HFS+ partition, then crossed circle in userspace ([problem 5](11-booting-and-troubleshooting.md#problem-5-crossed-circle-after-launchd-hfs-partition)). |
+| Ninth USB (current) | Same EFI, plus the recovery DMG on a 2 GiB ESP. **DMG entry not boot-tested yet.** |
 | macOS installed | No |
 
 ## How we got here
@@ -46,6 +47,8 @@
 17. Sixth flash with `OC_MINIMAL=1`: same panic, so the experimental kexts are not the cause. Filmed the panic: page fault on `0xFFD0C04C` from firmware runtime code (NVRAM read from the now-unmapped SPI flash).
 18. Seventh flash: emulated NVRAM (`OpenVariableRuntimeDxe`, `LoadEarly`). Boot test: OpenCore hangs while loading that driver.
 19. Wrote `FlashRuntimeMap.efi`, a UEFI driver that splits the 2 GiB MMIO descriptor so only the flash window stays runtime. Eighth flash with it (minimal EFI, no emulated NVRAM).
+20. Boot test: no more page fault. The kernel mounts the HFS+ root and starts launchd, then the crossed circle appears in userspace.
+21. Ninth flash: `com.apple.recovery.boot` back on a 2 GiB ESP (standard DMG boot) next to the HFS+ partition.
 
 ## Next steps
 

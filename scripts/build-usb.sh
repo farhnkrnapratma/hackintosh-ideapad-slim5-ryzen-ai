@@ -359,12 +359,14 @@ cmd_flash() {
   wipefs -a "$DEV" >/dev/null
   sgdisk --zap-all "$DEV" >/dev/null
 
-  # p1: 512 MiB FAT32 ESP (OpenCore) | p2: HFS+ "macOS Base System", sized to the image
-  local img="$OUT/BaseSystem.hfs" mib
+  # p1: 2 GiB FAT32 ESP: OpenCore + com.apple.recovery.boot (the standard DMG boot,
+  #     which is how Apple's own installers boot since macOS 11)
+  # p2: HFS+ "macOS Base System" sized to the image, as a second boot option
+  local img="$OUT/BaseSystem.hfs" mib esp=2048
   mib=$(( ($(stat -c %s "$img") + 1048575) / 1048576 + 1 ))
-  local need=$(( 512 + mib + 8 )) have=$(( $(blockdev --getsize64 "$DEV") / 1048576 ))
+  local need=$(( esp + mib + 8 )) have=$(( $(blockdev --getsize64 "$DEV") / 1048576 ))
   (( have > need )) || die "USB too small: need ${need} MiB, have ${have} MiB"
-  sgdisk -n 1:0:+512M -t 1:EF00 -c 1:OPENCORE \
+  sgdisk -n 1:0:+${esp}M -t 1:EF00 -c 1:OPENCORE \
          -n 2:0:+${mib}M -t 2:AF00 -c "2:macOS Base System" "$DEV" >/dev/null
   partprobe "$DEV" 2>/dev/null || true; udevadm settle; sleep 2
   local p1 p2
@@ -375,8 +377,10 @@ cmd_flash() {
   mkfs.vfat -F 32 -n OPENCORE "$p1" >/dev/null
   local mnt; mnt="$(mktemp -d)"
   mount "$p1" "$mnt"
-  log "Copying EFI ..."
+  log "Copying EFI and com.apple.recovery.boot ..."
   cp -R "$OUT/EFI" "$mnt/"
+  mkdir -p "$mnt/com.apple.recovery.boot"
+  cp "$OUT"/com.apple.recovery.boot/BaseSystem.{dmg,chunklist} "$mnt/com.apple.recovery.boot/"
   # Hide OpenCore's own entry (\EFI\BOOT\BOOTX64.EFI) from the picker. Picking it just
   # starts OpenCore a second time and fails with "Already started".
   printf 'Disabled' > "$mnt/EFI/BOOT/.contentVisibility"
