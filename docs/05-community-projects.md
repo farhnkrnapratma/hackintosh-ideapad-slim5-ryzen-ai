@@ -1,6 +1,6 @@
-# 4. Community projects
+# 5. Community projects
 
-[← Previous: Compatibility and limitations](03-compatibility-and-limitations.md) · [Index](../README.md) · [Next: ACPI →](05-acpi.md)
+[← Previous: Compatibility and limitations](04-compatibility-and-limitations.md) · [Index](../README.md) · [Next: ACPI →](06-acpi.md)
 
 A list of what turned up while researching AMD laptop hackintoshes (December 2026). Most of this is very new and tested on one or two machines. Check commit dates and the exact hardware before trusting any of it.
 

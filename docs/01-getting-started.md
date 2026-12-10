@@ -1,6 +1,6 @@
 # 1. Getting started
 
-[← Back to index](../README.md) · [Next: Hardware specs →](02-hardware-specs.md)
+[← Back to index](../README.md) · [Next: Host requirements →](02-host-requirements.md)
 
 ## What you need
 
@@ -13,17 +13,7 @@
 
 ## Packages
 
-`build-usb.sh` checks for these and installs whatever is missing:
-
-| Package | Used for |
-|---|---|
-| `curl`, `unzip` | downloading OpenCore and kexts from GitHub |
-| `python3` | generating `config.plist`, talking to Apple's recovery server |
-| `acpica-tools` (`iasl`) | compiling the SSDTs, decompiling the DSDT |
-| `gdisk` (`sgdisk`), `dosfstools`, `util-linux` | partitioning and formatting the USB |
-| `uuid-runtime` | SMBIOS UUID |
-| `aria2` | downloading the recovery image over parallel connections |
-| `dmg2img` | turning `BaseSystem.dmg` into a raw HFS+ partition image |
+The full list of Linux host dependencies, with a one-line `apt install`, is in [Host requirements](02-host-requirements.md). `build-usb.sh` also checks for the basics and installs whatever is missing.
 
 Anything that needs root (installing packages, reading the DSDT, writing the USB) asks for your password with **pkexec**. `sudo` is only a fallback when pkexec is missing.
 
@@ -31,15 +21,31 @@ Anything that needs root (installing packages, reading the DSDT, writing the USB
 
 ```bash
 git clone https://github.com/farhnkrnapratma/hackintosh-ideapad-slim5-ryzen-ai.git
-cd hackintosh-ideapad-slim5-ryzen-ai/scripts
+cd hackintosh-ideapad-slim5-ryzen-ai
 
-./build-usb.sh build              # downloads OpenCore, kexts and macOS recovery into ../build
-./build-usb.sh flash /dev/sdX     # erases the USB stick and writes it
+make deps-check                   # what's missing on this host
+make image                        # toolchain, firmware, kexts, EFI and macOS recovery, all into build/
+make usb DEV=/dev/sdX             # erases the USB stick and writes it
 ```
 
-`build` never touches a disk. It caches downloads, so running it again is quick.
+`make image` never touches a disk. It caches downloads and skips finished steps, so running it again is quick. `make help` lists every target:
 
-`flash` refuses to write to anything that isn't a USB disk, and you have to type the device name a second time before it erases anything.
+| Target | Does |
+|---|---|
+| `deps-check` | lists missing host packages and the install command |
+| `toolchain` | MacKernelSDK, libdispatch and ld64 in `build/toolchain` |
+| `firmware` | Realtek Bluetooth firmware from linux-firmware, checked against pinned SHA-256 |
+| `kexts` | runs the parser test, then builds `RealtekBTFirmware.kext` |
+| `efi` | OpenCore, kexts, SSDTs, `config.plist`, `ocvalidate` |
+| `recovery` | downloads macOS recovery and extracts the HFS+ image |
+| `image` | all of the above |
+| `usb DEV=/dev/sdX` | writes the USB |
+| `check` | parser test, `reuse lint`, `ocvalidate` |
+| `clean` / `distclean` | remove build output / everything in `build/` except `smbios.txt` |
+
+`make usb` refuses to write to anything that isn't a USB disk, and you have to type the device name a second time before it erases anything.
+
+The scripts in `scripts/` still work on their own (`./build-usb.sh build`, `./build-usb.sh flash /dev/sdX`) if you'd rather skip Make.
 
 If the macOS download is slow or keeps dying, you can run it on its own and resume it as often as you like:
 
@@ -61,4 +67,4 @@ Press **F2** at power-on.
 2. Power on and press **F12** for the boot menu. Pick the USB drive.
 3. In the OpenCore menu, choose **macOS Base System**.
 
-Every boot writes an `opencore-*.txt` log to the USB's `OPENCORE` partition. If something goes wrong, that log is the first thing to read. See [Booting and troubleshooting](09-booting-and-troubleshooting.md).
+Every boot writes an `opencore-*.txt` log to the USB's `OPENCORE` partition. If something goes wrong, that log is the first thing to read. See [Booting and troubleshooting](11-booting-and-troubleshooting.md).

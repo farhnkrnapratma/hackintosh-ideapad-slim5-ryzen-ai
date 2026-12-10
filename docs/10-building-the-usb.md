@@ -1,12 +1,12 @@
-# 8. Building the USB
+# 10. Building the USB
 
-[← Previous: Downloading the recovery image](07-downloading-recovery.md) · [Index](../README.md) · [Next: Booting and troubleshooting →](09-booting-and-troubleshooting.md)
+[← Previous: Downloading the recovery image](09-downloading-recovery.md) · [Index](../README.md) · [Next: Booting and troubleshooting →](11-booting-and-troubleshooting.md)
 
 ## The usual Linux method, and why it failed here
 
 Dortania's Linux instructions are simple: one FAT32 partition holding `EFI/` and `com.apple.recovery.boot/BaseSystem.dmg`. OpenCore boots the DMG directly.
 
-That was the first version of this USB. On this laptop it fails with a crossed-out circle (details in [Booting and troubleshooting](09-booting-and-troubleshooting.md)). Booting a DMG means the whole ~1 GB image is loaded into RAM as a ramdisk. Apple's `boot.efi` then needs about 2.4 GB of **contiguous** memory below 4 GB for the kernel area. This laptop's firmware splits that low memory with reserved regions and a 2 GB MMIO window at `0x80000000`, so the allocation fails.
+That was the first version of this USB. On this laptop it fails with a crossed-out circle (details in [Booting and troubleshooting](11-booting-and-troubleshooting.md)). Booting a DMG means the whole ~1 GB image is loaded into RAM as a ramdisk. Apple's `boot.efi` then needs about 2.4 GB of **contiguous** memory below 4 GB for the kernel area. This laptop's firmware splits that low memory with reserved regions and a 2 GB MMIO window at `0x80000000`, so the allocation fails.
 
 ## The layout used now
 
@@ -51,8 +51,11 @@ printf 'Disabled' > EFI/BOOT/.contentVisibility
 ## What `flash` does, step by step
 
 ```bash
-./build-usb.sh flash /dev/sdX
+make usb DEV=/dev/sdX            # or: scripts/build-usb.sh flash /dev/sdX
 ```
+
+Run `make image` first; it builds everything the USB needs.
+
 
 1. Re-runs itself through **pkexec** if it isn't root.
 2. Refuses anything that isn't a USB disk, or that holds the running system.

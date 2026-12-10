@@ -162,11 +162,15 @@ nv["Add"][APPLE].update({
     "boot-args": boot_args,
     "csr-active-config": bytes.fromhex("00000000"),
     "prev-lang:kbd": "en-US:0",
+    # Needed by BlueToolFixup for non-Apple Bluetooth controllers on macOS 12+.
+    "bluetoothExternalDongleFailed": bytes(1),
+    "bluetoothInternalControllerInfo": bytes(14),
 })
 # Rewrite boot-args on every boot. This laptop's NVRAM still held old boot-args
 # ("agdpmod=vit9696 ...") from an earlier OpenCore 1.0.6 setup.
 dele = nv["Delete"].setdefault(APPLE, [])
-for k in ("boot-args", "csr-active-config", "prev-lang:kbd"):
+for k in ("boot-args", "csr-active-config", "prev-lang:kbd",
+          "bluetoothExternalDongleFailed", "bluetoothInternalControllerInfo"):
     if k not in dele:
         dele.append(k)
 nv["Add"].setdefault(LILU, {})

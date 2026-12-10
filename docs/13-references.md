@@ -1,6 +1,6 @@
-# 11. References
+# 13. References
 
-[← Previous: Status and next steps](10-status-and-next-steps.md) · [Index](../README.md)
+[← Previous: Status and next steps](12-status-and-next-steps.md) · [Index](../README.md)
 
 ## Guides and docs
 

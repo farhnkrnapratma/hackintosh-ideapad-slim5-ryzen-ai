@@ -1,6 +1,6 @@
-# 5. ACPI
+# 6. ACPI
 
-[← Previous: Community projects](04-community-projects.md) · [Index](../README.md) · [Next: OpenCore config →](06-opencore-config.md)
+[← Previous: Community projects](05-community-projects.md) · [Index](../README.md) · [Next: OpenCore config →](07-opencore-config.md)
 
 macOS expects a few things in ACPI that a Lenovo AMD laptop doesn't provide. Instead of using generic prebuilt SSDTs, the DSDT was dumped from the laptop and read first.
 

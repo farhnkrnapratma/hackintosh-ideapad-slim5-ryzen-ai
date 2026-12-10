@@ -1,6 +1,6 @@
-# 10. Status and next steps
+# 12. Status and next steps
 
-[← Previous: Booting and troubleshooting](09-booting-and-troubleshooting.md) · [Index](../README.md) · [Next: References →](11-references.md)
+[← Previous: Booting and troubleshooting](11-booting-and-troubleshooting.md) · [Index](../README.md) · [Next: References →](13-references.md)
 
 ## Where things stand (December 10, 2026)
 
@@ -13,6 +13,11 @@
 | Recovery download | Done, verified against the chunklist |
 | First USB (DMG layout) | Boots into OpenCore. Kernel loads and is patched, then `boot.efi` fails with STOP 0x16. |
 | Second USB (HFS+ partition layout) | Written and verified byte for byte. **Not boot-tested yet.** |
+| Build system | Root `Makefile`: `make image` builds everything, `make usb DEV=...` writes it. `make check` passes (parser test, REUSE, ocvalidate). |
+| Kext toolchain on Linux | Working: MacKernelSDK + apple-libdispatch + ld64 from cctools-port, needs only `cmake` from the distro. |
+| Bluetooth (RealtekBTFirmware) | Built and linked as a proper kext, in the EFI with BlueToolFixup. Untested on hardware. |
+| Audio (SimpleHDA, generic mode) | In the EFI (downloaded at build time). Untested on hardware. |
+| Third USB (current) | Rebuilt with all of the above: 512 MiB ESP + HFS+ BaseSystem. **Not boot-tested yet.** |
 | macOS installed | No |
 
 ## How we got here
@@ -26,12 +31,18 @@
 7. Read the OpenCore/boot.efi logs from the USB and found the cause.
 8. Second flash: ESP + HFS+ partition, OpenCore's self-entry hidden.
 9. While writing these docs, found that the generated SMBIOS had an empty MLB (a parsing bug in the script). Fixed, regenerated, and updated `config.plist` on the USB.
+10. Ported the Realtek Bluetooth firmware loader from Linux `btrtl`. The parser matches Linux byte for byte on the host.
+11. Got a kext toolchain running on Kali: ld64 from cctools-port, plus apple-libdispatch built locally because Kali doesn't package libdispatch or BlocksRuntime. Worked around upstream LLVM's `__cxa_atexit` destructors with a small shim.
+12. Added a root `Makefile`, REUSE licensing (MIT OR Apache-2.0, GPL-2.0-or-later for the ported kext), BlueToolFixup, and SimpleHDA in generic mode for audio.
+13. Third flash with all of that.
 
 ## Next steps
 
 - [ ] Boot the new USB and pick **macOS Base System**.
-- [ ] If the memory error is still there: try `ProvideMaxSlide` / `AllowRelocationBlock` ([details](09-booting-and-troubleshooting.md#problem-2-opencore-external-dmg-shows-a-crossed-circle-then-back-to-the-picker)).
+- [ ] If the memory error is still there: try `ProvideMaxSlide` / `AllowRelocationBlock` ([details](11-booting-and-troubleshooting.md#problem-2-opencore-external-dmg-shows-a-crossed-circle-then-back-to-the-picker)).
 - [ ] Get to the recovery UI. Check that the touchpad or a USB mouse works.
+- [ ] Check the Bluetooth kext log (`log show --predicate 'eventMessage CONTAINS "RealtekBTFirmware"'`) and whether Bluetooth shows up.
+- [ ] Check audio output with SimpleHDA in generic mode.
 - [ ] Get network through a USB Ethernet adapter.
 - [ ] Install to the Intel 760p (back up the Fedora install on it first).
 - [ ] Copy the EFI to the internal ESP once macOS boots from the SSD.
@@ -44,5 +55,5 @@
 ## Known issues in this repo
 
 - The SSDT paths are checked against the live DSDT at build time. Building on a different machine falls back to the built-in paths and `nproc`, which only fits this laptop.
-- `build-usb.sh` needs the GitHub API for the first download of each kext. Without `GITHUB_TOKEN` you can hit the 60 requests/hour limit if you build many times from scratch.
+- `make efi` needs the GitHub API for the first download of each kext. Without `GITHUB_TOKEN` you can hit the 60 requests/hour limit if you build many times from scratch.
 - Only tested on Kali Rolling with Python 3.14.

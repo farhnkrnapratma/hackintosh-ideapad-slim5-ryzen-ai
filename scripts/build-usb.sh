@@ -5,13 +5,18 @@
 #  Target : Lenovo IdeaPad Slim 5 14AKP10 (83HX), Ryzen AI 5 330, Radeon 820M
 #  Status : EXPERIMENTAL. AMD laptops are not officially supported by Dortania.
 #
+#  Usually driven by the top-level Makefile (`make image`, `make usb`).
+#
 #  Usage:
-#    ./build-usb.sh build              download everything and assemble build/out
-#                                      (does not touch any disk)
+#    ./build-usb.sh efi                OpenCore, kexts, SSDTs, config.plist (+ ocvalidate)
+#    ./build-usb.sh recovery           macOS recovery download + HFS+ image
+#    ./build-usb.sh build              efi + recovery (touches no disk)
 #    ./build-usb.sh flash /dev/sdX     WIPE /dev/sdX and write the USB
 #                                      (asks for your password through pkexec)
 #    ./build-usb.sh all                build, then pick the USB interactively
-#    ./download-recovery.sh            fetch/resume only the macOS recovery image
+#
+#  Our own kexts (build/kexts/*.kext, from `make kexts`) are added to the EFI
+#  automatically when present.
 #
 #  Optional environment variables:
 #    OC_BUILD=DEBUG|RELEASE   default DEBUG (writes boot logs to the USB)
@@ -28,7 +33,9 @@ OUT="$ROOT/build/out"      # results: EFI/, com.apple.recovery.boot/, BaseSystem
 OC_BUILD="${OC_BUILD:-DEBUG}"
 MACOS_BOARD="${MACOS_BOARD:-Mac-CFF7D910A743CAAF}"   # Tahoe (OpenCorePkg recovery_urls.txt)
 MACOS_OS="${MACOS_OS:-latest}"
-BASE_BOOTARGS="-v keepsyms=1 debug=0x100 -lilubetaall -vi2c-force-polling revpatch=sbvmm"
+# -shdavd: SimpleHDA generic (VoodooHDA) backend. AppleALC has no layout for this
+# laptop's Conexant SN6140 (codec 0x14f11f87), so the native AppleHDA mode is out.
+BASE_BOOTARGS="-v keepsyms=1 debug=0x100 -lilubetaall -vi2c-force-polling revpatch=sbvmm -shdavd shda-lang=en"
 BOOTARGS="$BASE_BOOTARGS ${EXTRA_BOOTARGS:-}"
 
 c_b=$'\e[1m'; c_r=$'\e[31m'; c_g=$'\e[32m'; c_y=$'\e[33m'; c_0=$'\e[0m'
@@ -94,6 +101,10 @@ download_all() {
   fetch_zip NVMeFix        "gh:acidanthera/NVMeFix:RELEASE\.zip$"
   fetch_zip VoodooPS2      "gh:acidanthera/VoodooPS2:RELEASE\.zip$"
   fetch_zip VoodooI2C      "gh:VoodooI2C/VoodooI2C:RELEASE\.zip$"
+  fetch_zip BrcmPatchRAM    "gh:acidanthera/BrcmPatchRAM:RELEASE\.zip$"
+  # SimpleHDA (laobamac, all rights reserved) is downloaded from its own release
+  # at build time and only ends up on the USB. It is never stored in this repo.
+  fetch_zip SimpleHDA       "gh:laobamac/SimpleHDA:RELEASE\.zip$"
   fetch_zip AppleMCEReporterDisabler \
     "https://github.com/acidanthera/bugtracker/files/3703498/AppleMCEReporterDisabler.kext.zip"
   if [[ ! -f "$WORK/patches.plist" ]]; then
@@ -235,6 +246,22 @@ assemble_efi() {
   cp -R "$(find "$WORK/VoodooI2C" -maxdepth 2 -name VoodooI2C.kext    | head -1)" "$K/"
   cp -R "$(find "$WORK/VoodooI2C" -maxdepth 2 -name VoodooI2CHID.kext | head -1)" "$K/"
   cp -R "$(find "$WORK/AppleMCEReporterDisabler" -maxdepth 2 -name 'AppleMCEReporterDisabler.kext' | head -1)" "$K/"
+  # SimpleHDA brings back HDA audio on Tahoe (Lilu plugin).
+  local shda; shda="$(find "$WORK/SimpleHDA" -maxdepth 3 -name SimpleHDA.kext -not -path "*DEBUG*" | head -1)"
+  [[ -n "$shda" ]] || die "SimpleHDA.kext not found in the SimpleHDA release"
+  cp -R "$shda" "$K/"
+
+  # BlueToolFixup lets macOS 12+ use non-Apple Bluetooth controllers.
+  local btf; btf="$(find "$WORK/BrcmPatchRAM" -maxdepth 2 -name BlueToolFixup.kext | head -1)"
+  [[ -n "$btf" ]] || die "BlueToolFixup.kext not found in the BrcmPatchRAM release"
+  cp -R "$btf" "$K/"
+  # Our own kexts, built by `make kexts`.
+  local own
+  for own in "$ROOT"/build/kexts/*.kext; do
+    [[ -d "$own" ]] || continue
+    log "Adding $(basename "$own")"
+    cp -R "$own" "$K/"
+  done
   find "$K" -name '*.dSYM' -prune -exec rm -rf {} +
 
   write_ssdts "$efi/OC/ACPI"
@@ -274,13 +301,25 @@ assemble_efi() {
 }
 
 # -----------------------------------------------------------------------------
-cmd_build() {
+cmd_efi() {
   need_tools
   mkdir -p "$OUT"
   download_all
   assemble_efi
+  log "${c_b}EFI READY${c_0} -> $OUT/EFI"
+}
+
+cmd_recovery() {
+  need_tools
+  mkdir -p "$OUT"
   download_recovery
   extract_basesystem
+  log "${c_b}RECOVERY READY${c_0} -> $OUT/BaseSystem.hfs"
+}
+
+cmd_build() {
+  cmd_efi
+  cmd_recovery
   log "${c_b}BUILD DONE${c_0} -> $OUT"
   du -sh "$OUT"/* | sed 's/^/    /'
 }
@@ -354,9 +393,11 @@ EOF
 }
 
 case "${1:-}" in
-  build) cmd_build ;;
+  efi)      cmd_efi ;;
+  recovery) cmd_recovery ;;
+  build)    cmd_build ;;
   flash) shift; cmd_flash "${1:-}" ;;
   all)   [[ $EUID -ne 0 ]] || die "Run 'all' as a normal user; pkexec asks for root when flashing"
          cmd_build; cmd_flash ;;
-  *) sed -n '2,21p' "$0"; exit 1 ;;
+  *) sed -n '3,/^# =====/p' "$0" | sed '$d'; exit 1 ;;
 esac

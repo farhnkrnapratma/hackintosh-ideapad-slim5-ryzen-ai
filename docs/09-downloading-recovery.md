@@ -1,6 +1,6 @@
-# 7. Downloading the recovery image
+# 9. Downloading the recovery image
 
-[← Previous: OpenCore config](06-opencore-config.md) · [Index](../README.md) · [Next: Building the USB →](08-building-the-usb.md)
+[← Previous: Porting drivers](08-porting-drivers.md) · [Index](../README.md) · [Next: Building the USB →](10-building-the-usb.md)
 
 The USB needs macOS recovery: `BaseSystem.dmg` (about 916 MB) and `BaseSystem.chunklist`. On a Mac you'd use `createinstallmedia`. On Linux, Apple's recovery server is the only practical source.
 

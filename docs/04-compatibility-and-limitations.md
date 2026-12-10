@@ -1,6 +1,6 @@
-# 3. Compatibility and limitations
+# 4. Compatibility and limitations
 
-[← Previous: Hardware specs](02-hardware-specs.md) · [Index](../README.md) · [Next: Community projects →](04-community-projects.md)
+[← Previous: Hardware specs](03-hardware-specs.md) · [Index](../README.md) · [Next: Community projects →](05-community-projects.md)
 
 Short version: this laptop is a poor hackintosh candidate. It might boot macOS, but several basic parts of a laptop will not work. Read this page before spending a weekend on it.
 
@@ -17,14 +17,14 @@ Legend: ✅ expected to work · ⚠️ unknown or partial · ❌ does not work
 
 | Component | Status | Notes |
 |---|---|---|
-| CPU (Zen 5, Ryzen AI 5 330) | ⚠️ | AMD_Vanilla covers Tahoe (kernel 25.x). Zen 5 isn't in its official list, but another Zen 5 laptop runs Tahoe with it (see [Community projects](04-community-projects.md)). In our first boot, all patches applied cleanly. |
+| CPU (Zen 5, Ryzen AI 5 330) | ⚠️ | AMD_Vanilla covers Tahoe (kernel 25.x). Zen 5 isn't in its official list, but another Zen 5 laptop runs Tahoe with it (see [Community projects](05-community-projects.md)). In our first boot, all patches applied cleanly. |
 | CPU power management | ⚠️ | No native AMD power management. `DummyPowerManagement` keeps macOS from panicking, but clocks and battery life will be worse than on Linux. |
 | GPU (Radeon 820M) | ❌ no acceleration | No driver. macOS falls back to the firmware framebuffer: one fixed resolution, no Metal, slow UI, no brightness control. There's an early RDNA 3.5 driver project for Strix Point and a Krackan fork, but neither lists this GPU (`1002:1902`). |
 | External display (HDMI) | ❌ | Needs a GPU driver. |
 | Wi-Fi (Realtek RTL8922AE) | ❌ | **No macOS driver exists** for Realtek Wi-Fi 7 PCIe cards. The only drivers out there are for Linux (`rtw89`). Options: swap the M.2 card for a MediaTek MT7925/MT7922 (supported by the community WTLWireless kext), or use a USB Wi-Fi/Ethernet adapter. Intel cards (AirportItlwm) are another common swap. |
 | Bluetooth (Realtek) | ❌ | Same story as Wi-Fi. A card swap to MediaTek or Intel fixes both. |
 | Ethernet | n/a | None built in. Use a USB adapter (RTL8153 based ones are usually plug and play). |
-| Audio, speakers and headphones (Conexant SN6140) | ⚠️ / likely ❌ | Tahoe dropped AppleHDA, so AppleALC can't help. VoodooHDA works on some machines but needs SIP partly disabled and sounds worse. |
+| Audio, speakers and headphones (Conexant SN6140) | ⚠️ untested | Tahoe dropped AppleHDA, and AppleALC has no layout for this codec (`0x14f11f87`). The EFI now carries SimpleHDA in its generic VoodooHDA mode (`-shdavd`), which needs no layout. Expect it to work at best with lower quality than native AppleHDA. |
 | Audio, HDMI | ❌ | Needs the GPU driver. |
 | Internal microphones (AMD ACP PDM) | ❌ | No driver. One community project wrote its own for a similar ACP block (acp6x-pdm-macos), untested here. |
 | Keyboard | ✅ | VoodooPS2Controller. |
@@ -43,7 +43,7 @@ Legend: ✅ expected to work · ⚠️ unknown or partial · ❌ does not work
 
 - **The recovery needs internet.** The USB only carries the recovery environment (about 1 GB). macOS itself downloads during installation, which is why a USB Ethernet adapter is listed as required.
 - **"26.6.2" can't be picked exactly.** Apple's recovery server hands out whatever its current Tahoe release is. When this was written, that was Darwin 25.6.0 (Tahoe 26.6.x). Updating later goes through Software Update.
-- **The DMG can't be booted directly on this laptop.** See [Building the USB](08-building-the-usb.md) for why the USB carries a raw HFS+ partition instead.
+- **The DMG can't be booted directly on this laptop.** See [Building the USB](10-building-the-usb.md) for why the USB carries a raw HFS+ partition instead.
 - **Debug build.** The USB uses OpenCore's DEBUG build with verbose boot, which is slower but writes logs. Switch to `OC_BUILD=RELEASE` once things work.
 
 ## Realistic alternatives

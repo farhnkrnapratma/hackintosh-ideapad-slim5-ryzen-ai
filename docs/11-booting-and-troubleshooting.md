@@ -1,6 +1,6 @@
-# 9. Booting and troubleshooting
+# 11. Booting and troubleshooting
 
-[← Previous: Building the USB](08-building-the-usb.md) · [Index](../README.md) · [Next: Status and next steps →](10-status-and-next-steps.md)
+[← Previous: Building the USB](10-building-the-usb.md) · [Index](../README.md) · [Next: Status and next steps →](12-status-and-next-steps.md)
 
 ## Reading the logs
 
@@ -41,7 +41,7 @@ OCM: Failed to start image - Already started
 
 **Cause:** that entry is OpenCore's own bootstrap file. Starting it from inside OpenCore tries to load OpenCore twice.
 
-**Fix:** nothing is broken, the entry just shouldn't be there. It's now hidden with `EFI/BOOT/.contentVisibility` (see [Building the USB](08-building-the-usb.md#hiding-opencores-own-entry)).
+**Fix:** nothing is broken, the entry just shouldn't be there. It's now hidden with `EFI/BOOT/.contentVisibility` (see [Building the USB](10-building-the-usb.md#hiding-opencores-own-entry)).
 
 ## Problem 2: "OPENCORE (external, dmg)" shows a crossed circle, then back to the picker
 
@@ -68,7 +68,7 @@ AAPL: Displaying boot failure graphic for 10 seconds...
 - `boot.efi` then failed to allocate the kernel memory area (`EB.MM.AKM`) and stopped with `0x16`. The crossed circle is its generic "can't boot" screen.
 - OpenCore had already warned that no KASLR slide had enough free memory. The kernel area has to be one contiguous block in the low 4 GB. With a DMG boot that block also holds the ~1 GB ramdisk, and `boot.efi` asked for up to `0xA1C11000`. That runs straight through the firmware's 2 GB MMIO window at `0x80000000`.
 
-**Fix:** stop booting the DMG. The USB now carries the recovery system on a real HFS+ partition, so there's no ramdisk (see [Building the USB](08-building-the-usb.md)). Pick **macOS Base System** in the menu.
+**Fix:** stop booting the DMG. The USB now carries the recovery system on a real HFS+ partition, so there's no ramdisk (see [Building the USB](10-building-the-usb.md)). Pick **macOS Base System** in the menu.
 
 **If it still fails the same way,** these OpenCore options are next in line:
 
@@ -113,5 +113,5 @@ If the kernel starts, verbose text replaces the logo. Typical AMD hangs and what
 Rebuild with extra boot args like this:
 
 ```bash
-EXTRA_BOOTARGS="npci=0x3000" ./build-usb.sh build && ./build-usb.sh flash /dev/sdX
+EXTRA_BOOTARGS="npci=0x3000" make efi && make usb DEV=/dev/sdX
 ```
