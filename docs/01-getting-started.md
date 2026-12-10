@@ -54,6 +54,10 @@ If the macOS download is slow or keeps dying, you can run it on its own and resu
 DL=wget ./download-recovery.sh    # or wget / curl
 ```
 
+### Minimal installer
+
+`OC_MINIMAL=1 make efi` builds an installer-only EFI: just the kexts needed to boot and install, without the experimental drivers (Bluetooth, mic, audio, I²C touchpad). Use it with a USB mouse while bringing the installer up, then switch back to the full EFI after macOS is installed.
+
 ## BIOS settings
 
 Press **F2** at power-on.

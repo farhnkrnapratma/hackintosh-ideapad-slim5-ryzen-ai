@@ -117,6 +117,8 @@ boot.efi got its kernel area, handed over to the kernel, and the kernel ran for 
 
 **Status:** under investigation. The panic reason is at the top of the panic text, which scrolls off screen because the loaded-kext list is long. The panic was not saved to NVRAM either (`OC: Panic log does not exist` on the next boot), possibly because NVRAM writes don't work with `DevirtualiseMmio`. To capture it, film the screen with a phone while it boots and look for the `panic(cpu N caller 0x...)` line.
 
+To narrow it down, the USB was rebuilt with `OC_MINIMAL=1 make efi`, which turns off every kext that isn't needed to install and hasn't been tested here (RealtekBTFirmware, AMDACP70Mic, SimpleHDA, BlueToolFixup, VoodooI2C). If the panic goes away, one of those is the cause. The shorter kext list also leaves the panic header on screen.
+
 ## Other entries in the picker
 
 | Entry | What it is |

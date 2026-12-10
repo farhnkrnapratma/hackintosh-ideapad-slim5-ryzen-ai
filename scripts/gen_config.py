@@ -6,6 +6,7 @@ from OpenCore's own Sample.plist plus the AMD_Vanilla kernel patches.
 Called by build-usb.sh:
   gen_config.py SAMPLE PATCHES EFI_OC_DIR OUT_PLIST CORES SERIAL MLB UUID ROMHEX BOOTARGS
 """
+import os
 import plistlib
 import sys
 from pathlib import Path
@@ -94,6 +95,16 @@ DISABLE = {
     "VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Trackpad.kext",
     "VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Mouse.kext",
 }
+# OC_MINIMAL=1: installer-only EFI. Turns off everything that isn't needed to
+# install macOS and hasn't been tested on this laptop yet, which also keeps the
+# kext list on a panic screen short enough to read. Use a USB mouse.
+if os.environ.get("OC_MINIMAL") == "1":
+    for name in ("RealtekBTFirmware.kext", "AMDACP70Mic.kext", "SimpleHDA.kext",
+                 "BlueToolFixup.kext", "VoodooI2C.kext", "VoodooI2CHID.kext"):
+        for e in entries:
+            if e["entry"]["BundlePath"] == name or e["entry"]["BundlePath"].startswith(name + "/"):
+                DISABLE.add(e["entry"]["BundlePath"])
+    boot_args = boot_args.replace(" -shdavd", "").replace(" shda-lang=en", "")
 for e in entries:
     if e["entry"]["BundlePath"] in DISABLE:
         e["entry"]["Enabled"] = False
