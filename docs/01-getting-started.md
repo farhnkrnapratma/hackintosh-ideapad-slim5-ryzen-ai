@@ -30,8 +30,8 @@ Anything that needs root (installing packages, reading the DSDT, writing the USB
 ## Quick version
 
 ```bash
-git clone <this repo>
-cd hackintosh-ryzen-ai-5-330-ideapad-slim-5-14akp10/scripts
+git clone https://github.com/farhnkrnapratma/hackintosh-ideapad-slim5-ryzen-ai.git
+cd hackintosh-ideapad-slim5-ryzen-ai/scripts
 
 ./build-usb.sh build              # downloads OpenCore, kexts and macOS recovery into ../build
 ./build-usb.sh flash /dev/sdX     # erases the USB stick and writes it
