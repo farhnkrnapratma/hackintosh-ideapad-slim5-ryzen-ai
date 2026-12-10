@@ -95,12 +95,14 @@ DISABLE = {
     "VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Trackpad.kext",
     "VoodooPS2Controller.kext/Contents/PlugIns/VoodooPS2Mouse.kext",
 }
-# OC_MINIMAL=1: installer-only EFI. Turns off everything that isn't needed to
-# install macOS and hasn't been tested on this laptop yet, which also keeps the
-# kext list on a panic screen short enough to read. Use a USB mouse.
+# OC_MINIMAL=1: installer-only EFI. Turns off the experimental drivers that
+# aren't needed to install macOS (Bluetooth, mic, audio), which also keeps the
+# kext list on a panic screen short enough to read.
 if os.environ.get("OC_MINIMAL") == "1":
+    # The I2C touchpad (VoodooI2C) stays on: it was ruled out as the cause of
+    # the early panic, and recovery is hard to use without a pointer.
     for name in ("RealtekBTFirmware.kext", "AMDACP70Mic.kext", "SimpleHDA.kext",
-                 "BlueToolFixup.kext", "VoodooI2C.kext", "VoodooI2CHID.kext"):
+                 "BlueToolFixup.kext"):
         for e in entries:
             if e["entry"]["BundlePath"] == name or e["entry"]["BundlePath"].startswith(name + "/"):
                 DISABLE.add(e["entry"]["BundlePath"])

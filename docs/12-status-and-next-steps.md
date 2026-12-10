@@ -23,7 +23,8 @@
 | Fifth/sixth USB | `DevirtualiseMmio = true`. Boot-tested: boot.efi now works and the **kernel starts**, then panics after ~0.4 s on a firmware NVRAM read ([problem 4](11-booting-and-troubleshooting.md#problem-4-kernel-panic-about-04-s-after-start)). |
 | Seventh USB | Minimal EFI + emulated NVRAM: OpenCore hangs loading `OpenVariableRuntimeDxe.efi`. |
 | Eighth USB | Minimal EFI + `DevirtualiseMmio` + `FlashRuntimeMap.efi`. Boot-tested: kernel boots fully and starts launchd from the HFS+ partition, then crossed circle in userspace ([problem 5](11-booting-and-troubleshooting.md#problem-5-crossed-circle-after-launchd-hfs-partition)). |
-| Ninth USB (current) | Same EFI, plus the recovery DMG on a 2 GiB ESP. **DMG entry not boot-tested yet.** |
+| Ninth USB | Same EFI, plus the recovery DMG on a 2 GiB ESP. **Boots into macOS Tahoe Recovery.** Touchpad off (minimal EFI). |
+| Current USB | Ninth USB with an updated EFI: VoodooI2C back on for the touchpad. Touchpad **not tested yet**. |
 | macOS installed | No |
 
 ## How we got here
@@ -49,10 +50,13 @@
 19. Wrote `FlashRuntimeMap.efi`, a UEFI driver that splits the 2 GiB MMIO descriptor so only the flash window stays runtime. Eighth flash with it (minimal EFI, no emulated NVRAM).
 20. Boot test: no more page fault. The kernel mounts the HFS+ root and starts launchd, then the crossed circle appears in userspace.
 21. Ninth flash: `com.apple.recovery.boot` back on a 2 GiB ESP (standard DMG boot) next to the HFS+ partition.
+22. **Boot test: macOS Tahoe Recovery comes up** from the DMG entry. The touchpad didn't work because the minimal EFI had VoodooI2C turned off.
+23. Minimal EFI now keeps VoodooI2C; added `make usb-efi` to replace only `EFI/` on the stick.
 
 ## Next steps
 
-- [ ] Boot the new USB and pick **macOS Base System**.
+- [x] Boot the USB into macOS Tahoe Recovery (DMG entry).
+- [ ] Check the I2C touchpad in recovery.
 - [ ] If the memory error is still there: try `ProvideMaxSlide` / `AllowRelocationBlock` ([details](11-booting-and-troubleshooting.md#problem-2-opencore-external-dmg-shows-a-crossed-circle-then-back-to-the-picker)).
 - [ ] Get to the recovery UI. Check that the touchpad or a USB mouse works.
 - [ ] Check the Bluetooth kext log (`log show --predicate 'eventMessage CONTAINS "RealtekBTFirmware"'`) and whether Bluetooth shows up.

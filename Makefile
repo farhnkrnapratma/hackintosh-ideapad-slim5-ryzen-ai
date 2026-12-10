@@ -28,7 +28,7 @@ HOST_HEADERS := \
   /usr/include/openssl/sha.h:libssl-dev
 
 .DEFAULT_GOAL := help
-.PHONY: help deps-check toolchain firmware kexts drivers efi recovery image usb check clean distclean
+.PHONY: help deps-check toolchain firmware kexts drivers efi recovery image usb usb-efi check clean distclean
 
 help:
 	@echo "Targets:"
@@ -41,6 +41,7 @@ help:
 	@echo "  recovery          macOS Tahoe recovery download + HFS+ image"
 	@echo "  image             everything above, in order; ready to flash"
 	@echo "  usb DEV=/dev/sdX  ERASE DEV and write the USB (asks for your password)"
+	@echo "  usb-efi DEV=...    replace only EFI/ on an already flashed USB (keeps the recovery image and logs)"
 	@echo "  check             kext host tests, reuse lint, ocvalidate"
 	@echo "  clean             remove build outputs, keep downloads and the toolchain"
 	@echo "  distclean         remove everything in build/ except smbios.txt"
@@ -85,6 +86,10 @@ image:
 	$(MAKE) efi
 	$(MAKE) recovery
 	@echo "Image ready in $(OUT). Next: make usb DEV=/dev/sdX"
+
+usb-efi:
+	@[[ -n "$(DEV)" ]] || { echo "Usage: make usb-efi DEV=/dev/sdX  (replaces EFI/ only)"; exit 1; }
+	$(SCRIPTS)/build-usb.sh update-efi $(DEV)
 
 usb:
 	@[[ -n "$(DEV)" ]] || { echo "Usage: make usb DEV=/dev/sdX  (this ERASES the device)"; exit 1; }

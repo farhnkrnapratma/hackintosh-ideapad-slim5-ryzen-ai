@@ -142,6 +142,30 @@ The ACPI errors around it (`\_SB.ALIB`, `\_SB.ACAD._PSR`, `AE_AML_NO_RETURN_VALU
 
 **Next step:** the USB now carries both. `com.apple.recovery.boot/` is back on a 2 GiB ESP, so the standard DMG entry can be tried with the memory fixes in place (see [Building the USB](10-building-the-usb.md#the-layout-used-now)).
 
+## It works: macOS Tahoe Recovery
+
+With `DevirtualiseMmio` + `FlashRuntimeMap.efi` and the standard DMG entry (**OPENCORE (dmg)**), the laptop boots into **macOS Tahoe Recovery**: Reinstall macOS Tahoe, Disk Utility, Terminal and Safari all show up. The boot log:
+
+```
+OCB: Should boot from 1. OPENCORE (T:4|F:1|G:0|E:1|DEF:0)
+OCSB: Direct booting for DMG image
+OCABC: MMIO devirt end, saved 2623488 KB
+OCABC: Valid slides - 80-255
+AAPL: #[EB|MBA:OUT] <"... slide=235">
+OCAK: Read kernel version 25.6.0 (250600)
+```
+
+So problem 5 was the HFS+ boot method: the DMG boots fine.
+
+**Touchpad in recovery:** the first successful boot used `OC_MINIMAL=1`, which at that point also disabled VoodooI2C, so only the keyboard worked. VoodooI2C was ruled out as the cause of the earlier panic, so the minimal EFI now keeps it (`-vi2c-force-polling`). Until it's confirmed working, a USB mouse or keyboard navigation (Tab, arrow keys, Space/Return) gets you through recovery.
+
+To change only the EFI on an already flashed stick, without rewriting the recovery image:
+
+```bash
+OC_MINIMAL=1 make efi
+make usb-efi DEV=/dev/sdX
+```
+
 ## Other entries in the picker
 
 | Entry | What it is |

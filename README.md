@@ -2,7 +2,7 @@
 
 These are notes and scripts from trying to install **macOS Tahoe (26)** on a Lenovo IdeaPad Slim 5 14AKP10, a Zen 5 AMD laptop. Everything here was built and tested from Linux (Kali), without access to a Mac.
 
-> **Status: experimental, not working yet.** The USB boots into OpenCore and the macOS boot loader starts. The first boot failed with a memory allocation error. A fix (booting from a real HFS+ partition instead of the DMG) has been written to the USB, along with the first ported driver and audio support, but none of it has been tested on hardware yet. See [Status and next steps](docs/12-status-and-next-steps.md).
+> **Status: boots into macOS Tahoe Recovery.** Getting there took `DevirtualiseMmio`, a small UEFI driver of our own ([FlashRuntimeMap](drivers/FlashRuntimeMap)) and the standard recovery DMG. macOS itself is not installed yet. See [Status and next steps](docs/12-status-and-next-steps.md).
 
 **Drivers:** a Bluetooth firmware loader for the Realtek RTL8922A, ported from Linux. Its parser matches Linux byte for byte on the host, and it builds into a proper kext from Linux. Audio uses SimpleHDA in generic mode, downloaded at build time. Neither is hardware-tested yet. See [Porting drivers](docs/08-porting-drivers.md).
 

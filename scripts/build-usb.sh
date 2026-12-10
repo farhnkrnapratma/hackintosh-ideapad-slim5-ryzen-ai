@@ -402,11 +402,38 @@ Next steps:
 EOF
 }
 
+# Replace only EFI/ on an already flashed USB. Keeps com.apple.recovery.boot,
+# the HFS+ partition and any opencore-*.txt boot logs.
+cmd_update_efi() {
+  if [[ $EUID -ne 0 ]]; then
+    log "Updating the USB needs root, asking for your password via pkexec..."
+    exec pkexec "$HERE/build-usb.sh" update-efi "$@"
+  fi
+  DEV="${1:-}"
+  [[ -b "$DEV" ]] || die "Usage: $0 update-efi /dev/sdX"
+  [[ "$(lsblk -dno TRAN "$DEV")" == "usb" ]] || die "$DEV is not a USB disk, refusing to touch it"
+  [[ -f "$OUT/EFI/OC/config.plist" ]] || die "Nothing built yet. Run: $0 efi"
+  local p1; p1="$(lsblk -lnpo NAME,LABEL "$DEV" | awk '$2=="OPENCORE"{print $1; exit}')"
+  [[ -b "$p1" ]] || die "No OPENCORE partition on $DEV. Flash it first: $0 flash $DEV"
+  local mnt; mnt="$(mktemp -d)"
+  umount "$p1" 2>/dev/null || true
+  mount "$p1" "$mnt"
+  log "Replacing EFI/ on $p1"
+  rm -rf "$mnt/EFI"
+  cp -R "$OUT/EFI" "$mnt/"
+  printf 'Disabled' > "$mnt/EFI/BOOT/.contentVisibility"
+  sync
+  cmp "$OUT/EFI/OC/config.plist" "$mnt/EFI/OC/config.plist" && log "config.plist on the USB matches the build"
+  umount "$mnt"; rmdir "$mnt"
+  log "${c_b}EFI UPDATED${c_0}: $p1"
+}
+
 case "${1:-}" in
   efi)      cmd_efi ;;
   recovery) cmd_recovery ;;
   build)    cmd_build ;;
   flash) shift; cmd_flash "${1:-}" ;;
+  update-efi) shift; cmd_update_efi "${1:-}" ;;
   all)   [[ $EUID -ne 0 ]] || die "Run 'all' as a normal user; pkexec asks for root when flashing"
          cmd_build; cmd_flash ;;
   *) sed -n '3,/^# =====/p' "$0" | sed '$d'; exit 1 ;;
