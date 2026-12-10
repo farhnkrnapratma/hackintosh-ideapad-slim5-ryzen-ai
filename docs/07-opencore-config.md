@@ -69,7 +69,7 @@ Deliberately **not** included:
 | Quirk | Value | Note |
 |---|---|---|
 | AvoidRuntimeDefrag | true | |
-| DevirtualiseMmio | false | |
+| DevirtualiseMmio | **true** | Required here. The firmware marks two MMIO windows (2 GiB at `0x80000000`, 514 MiB at `0x480000000`) as runtime, which made boot.efi ask for ~2.7 GiB of contiguous low memory. See [troubleshooting, problem 3](11-booting-and-troubleshooting.md#problem-3-macos-base-system-still-shows-the-crossed-circle). |
 | EnableSafeModeSlide | true | |
 | EnableWriteUnprotector | false | |
 | ProvideCustomSlide | true | |

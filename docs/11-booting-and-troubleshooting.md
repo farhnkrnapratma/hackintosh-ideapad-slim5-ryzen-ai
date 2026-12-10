@@ -76,6 +76,28 @@ AAPL: Displaying boot failure graphic for 10 seconds...
 - `Booter → Quirks → AllowRelocationBlock`: load the kernel through a scratch buffer. OpenCore's docs say it doesn't suit every machine.
 - Try `slide=N` in boot-args to test specific slides.
 
+## Problem 3: "macOS Base System" still shows the crossed circle
+
+**What you see:** with the HFS+ partition layout, picking **macOS Base System** still ends in the crossed circle.
+
+**Log:**
+```
+OCABC: No slide values are usable! Falling back to 80 with 0x5887F000 bytes!
+...
+AAPL: #[EB|MBA:NV] <"-v keepsyms=1 ... slide=80 ">
+AAPL: #[EB.MM.AKMR|!] Err(0xE) <- EB.M.BAPr2 2 2 711967 0xa100000
+AAPL: #[EB.B.MN|!] Err(0xE) <- EB.MM.AKMR
+AAPL: #[EB|STOP] 0x15
+```
+
+**What it means:** the ramdisk theory from problem 2 was wrong, or at least not the whole story. Right after reading boot-args, boot.efi tries to reserve its kernel area: 711967 pages (~2.7 GiB) starting at slide 80 (`0xA100000`). The largest free block below 4 GiB on this laptop is ~1.6 GiB (`0x9F3C000`-`0x70951000`), so that fails.
+
+The size comes from the memory map. boot.efi maps every **runtime** region into the kernel area, and OpenCore estimates the area the same way (runtime pages + 200 MiB, see `OcAfterBootCompatLib/CustomSlide.c`). This firmware flags two large MMIO windows as runtime: 2 GiB at `0x80000000` and 514 MiB at `0x480000000`. Those two alone account for most of the 2.7 GiB.
+
+**Fix:** `Booter → Quirks → DevirtualiseMmio = true`. OpenCore's own comment for it: "Mark MMIO virtual memory regions as non-runtime to reduce the amount of virtual memory required by boot.efi". The slide analysis uses the same filter, so slides become available again. The next boot log should show `OCABC: MMIO devirt ...` lines for each region and a much smaller kernel area.
+
+**Possible side effect:** if the firmware needs one of those regions at runtime for NVRAM (the SPI flash usually sits near `0xFF000000`), writing NVRAM from macOS can panic. If that happens, add the region's base address to `Booter → MmioWhitelist`, or fall back to emulated NVRAM.
+
 ## Other entries in the picker
 
 | Entry | What it is |

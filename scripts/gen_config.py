@@ -35,7 +35,13 @@ cfg["Booter"]["MmioWhitelist"] = []
 cfg["Booter"]["Patch"] = []
 cfg["Booter"]["Quirks"].update({
     "AvoidRuntimeDefrag": True,
-    "DevirtualiseMmio": False,
+    # Required on this laptop. The firmware marks two big MMIO windows as runtime
+    # (2 GiB at 0x80000000, 514 MiB at 0x480000000). boot.efi maps runtime
+    # regions into the kernel area, so it asked for ~2.7 GiB of contiguous low
+    # memory (711967 pages) and stopped with STOP 0x15 / 0x16. Devirtualising
+    # them shrinks the kernel area to a few hundred MiB. If NVRAM writes from
+    # macOS panic later, whitelist the region that holds the SPI flash.
+    "DevirtualiseMmio": True,
     "EnableSafeModeSlide": True,
     "EnableWriteUnprotector": False,
     "ProvideCustomSlide": True,
