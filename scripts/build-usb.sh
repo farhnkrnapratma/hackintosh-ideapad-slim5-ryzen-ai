@@ -393,6 +393,8 @@ cmd_flash() {
   cp -R "$OUT/EFI" "$mnt/"
   mkdir -p "$mnt/com.apple.recovery.boot"
   cp "$OUT"/com.apple.recovery.boot/BaseSystem.{dmg,chunklist} "$mnt/com.apple.recovery.boot/"
+  # Diagnostics helper to run from the Recovery Terminal (see the script header).
+  cp "$HERE/macos/collect-diag.sh" "$mnt/"
   # Hide OpenCore's own entry (\EFI\BOOT\BOOTX64.EFI) from the picker. Picking it just
   # starts OpenCore a second time and fails with "Already started".
   printf 'Disabled' > "$mnt/EFI/BOOT/.contentVisibility"
@@ -435,6 +437,7 @@ cmd_update_efi() {
   rm -rf "$mnt/EFI"
   cp -R "$OUT/EFI" "$mnt/"
   printf 'Disabled' > "$mnt/EFI/BOOT/.contentVisibility"
+  cp "$HERE/macos/collect-diag.sh" "$mnt/"
   sync
   cmp "$OUT/EFI/OC/config.plist" "$mnt/EFI/OC/config.plist" && log "config.plist on the USB matches the build"
   umount "$mnt"; rmdir "$mnt"
