@@ -205,12 +205,15 @@ cfg["PlatformInfo"]["UpdateSMBIOSMode"] = "Create"
 # ---------------------------------------------------------------- UEFI
 tmpl = dict(cfg["UEFI"]["Drivers"][0]) if cfg["UEFI"]["Drivers"] else {}
 drivers = []
-# Emulated NVRAM. With DevirtualiseMmio the SPI flash window (0xFF000000+)
-# is no longer mapped for runtime use, and the firmware's own variable services
-# read NVRAM straight from it: the kernel then page-faults on 0xFFD0C04C.
-# OpenVariableRuntimeDxe serves variables from RAM instead, so that firmware
-# code never runs. Both it and OpenRuntime must load early, in this order.
-for name, early in (("OpenVariableRuntimeDxe.efi", True), ("OpenRuntime.efi", True),
+# FlashRuntimeMap.efi (ours, drivers/FlashRuntimeMap): DevirtualiseMmio strips
+# RUNTIME from the whole 2 GiB MMIO window, but the firmware's variable
+# services read the SPI flash at its top after ExitBootServices (macOS
+# page-faulted on 0xFFD0C04C). The driver splits the descriptor and gives
+# RUNTIME back to 0xFE000000-0xFFFFFFFF only. It must load after OpenRuntime
+# (non-early) so its GetMemoryMap hook wraps OpenCore's.
+# OpenVariableRuntimeDxe (emulated NVRAM) was tried first and hangs on this
+# firmware while loading.
+for name, early in (("OpenRuntime.efi", False), ("FlashRuntimeMap.efi", False),
                     ("OpenHfsPlus.efi", False), ("ResetNvramEntry.efi", False)):
     if (oc / "Drivers" / name).exists():
         d = {k: (False if isinstance(v, bool) else "" if isinstance(v, str) else v)

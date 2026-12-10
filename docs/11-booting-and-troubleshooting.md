@@ -128,9 +128,9 @@ The panic was not saved to NVRAM either (`OC: Panic log does not exist` on the n
 
 Whitelisting the region (`MmioWhitelist`) would bring the whole 2 GiB back into the kernel area and undo problem 3's fix.
 
-**Fix:** emulated NVRAM. `OpenVariableRuntimeDxe.efi` replaces the firmware's variable services with an in-memory implementation, so the firmware code that reads the flash never runs. As OpenCore's docs recommend, it loads first with `LoadEarly = true`, followed by `OpenRuntime.efi` also with `LoadEarly = true`; `LegacySchema` comes from `Sample.plist` and `ExposeSensitiveData` is 7.
+**First attempt: emulated NVRAM.** `OpenVariableRuntimeDxe.efi` (loaded early, before `OpenRuntime.efi`) serves variables from RAM so the firmware's flash code never runs. On this laptop it **hangs while loading**: the screen stops at `OC: Driver OpenVariableRuntimeDxe.efi at 0 (OpenVariableRuntimeDxe.efi) is being loaded...` and OpenCore never reaches the menu. It was removed again.
 
-**Trade-off:** NVRAM changes made from macOS don't survive a reboot unless the LogoutHook script (`Utilities/LogoutHook/Launchd.command` in OpenCore) is installed later. During installation that means the laptop won't reboot into the installer's next stage by itself: pick the "macOS Installer" entry in the OpenCore menu manually after each reboot.
+**Fix: [FlashRuntimeMap.efi](../drivers/FlashRuntimeMap).** The real problem is granularity. The firmware describes the whole `0x80000000`-`0xFFFFFFFF` window as one runtime MMIO descriptor, and `DevirtualiseMmio` works per descriptor: all 2 GiB or nothing. Only the top of it is used at runtime (SPI flash and FCH registers). FlashRuntimeMap is a small UEFI driver (plain C, built with clang + lld-link, no EDK2) that wraps `gBS->GetMemoryMap`. OpenCore installs its own override before loading drivers from `config.plist`, so FlashRuntimeMap sees the map after `DevirtualiseMmio` and splits the descriptor: `0x80000000`-`0xFDFFFFFF` stays non-runtime, `0xFE000000`-`0xFFFFFFFF` (32 MiB) gets `RUNTIME` back. boot.efi's kernel area stays small, and the firmware's NVRAM code finds its flash mapped. On non-Apple boots OpenCore doesn't devirtualise anything, so the driver changes nothing. Its split logic has host tests (`make -C drivers/FlashRuntimeMap test`).
 
 ## Other entries in the picker
 

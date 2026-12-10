@@ -28,7 +28,7 @@ HOST_HEADERS := \
   /usr/include/openssl/sha.h:libssl-dev
 
 .DEFAULT_GOAL := help
-.PHONY: help deps-check toolchain firmware kexts efi recovery image usb check clean distclean
+.PHONY: help deps-check toolchain firmware kexts drivers efi recovery image usb check clean distclean
 
 help:
 	@echo "Targets:"
@@ -36,6 +36,7 @@ help:
 	@echo "  toolchain         MacKernelSDK + ld64 (cctools-port) in build/toolchain"
 	@echo "  firmware          Realtek RTL8922A Bluetooth firmware, SHA-256 checked"
 	@echo "  kexts             build and test our kexts into build/kexts"
+	@echo "  drivers           build our UEFI drivers (FlashRuntimeMap.efi) into build/drivers"
 	@echo "  efi               OpenCore EFI + config.plist (adds build/kexts if present)"
 	@echo "  recovery          macOS Tahoe recovery download + HFS+ image"
 	@echo "  image             everything above, in order; ready to flash"
@@ -68,6 +69,9 @@ kexts: toolchain firmware
 	$(MAKE) -C $(KEXTS) ROOT=$(ROOT) test all
 	$(MAKE) -C kexts/AMDACP70Mic ROOT=$(ROOT) test all
 
+drivers:
+	$(MAKE) -C drivers/FlashRuntimeMap ROOT=$(ROOT) test all
+
 efi:
 	$(SCRIPTS)/build-usb.sh efi
 
@@ -77,6 +81,7 @@ recovery:
 # Sequential on purpose: efi has to see the freshly built kexts.
 image:
 	$(MAKE) kexts
+	$(MAKE) drivers
 	$(MAKE) efi
 	$(MAKE) recovery
 	@echo "Image ready in $(OUT). Next: make usb DEV=/dev/sdX"
@@ -87,6 +92,7 @@ usb:
 
 check:
 	$(MAKE) -C $(KEXTS) ROOT=$(ROOT) test
+	$(MAKE) -C drivers/FlashRuntimeMap ROOT=$(ROOT) test
 	$(MAKE) -C kexts/AMDACP70Mic ROOT=$(ROOT) test
 	@if command -v reuse >/dev/null; then reuse lint; else echo "reuse not installed, skipping (uv tool install reuse)"; fi
 	@ov=$$(find $(BUILD)/work/OpenCore/Utilities/ocvalidate -name ocvalidate.linux 2>/dev/null | head -1); \

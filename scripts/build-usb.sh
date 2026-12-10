@@ -231,7 +231,7 @@ assemble_efi() {
   rm -rf "$efi"; mkdir -p "$efi/BOOT" "$efi/OC"/{ACPI,Drivers,Kexts,Tools,Resources}
   cp "$ocz/X64/EFI/BOOT/BOOTx64.efi" "$efi/BOOT/"
   cp "$ocz/X64/EFI/OC/OpenCore.efi"  "$efi/OC/"
-  for d in OpenVariableRuntimeDxe.efi OpenRuntime.efi OpenHfsPlus.efi ResetNvramEntry.efi; do
+  for d in OpenRuntime.efi OpenHfsPlus.efi ResetNvramEntry.efi; do
     cp "$ocz/X64/EFI/OC/Drivers/$d" "$efi/OC/Drivers/"
   done
   cp "$ocz/X64/EFI/OC/Tools/OpenShell.efi" "$efi/OC/Tools/" 2>/dev/null || true
@@ -263,6 +263,12 @@ assemble_efi() {
     cp -R "$own" "$K/"
   done
   find "$K" -name '*.dSYM' -prune -exec rm -rf {} +
+  # Our own UEFI drivers, built by `make drivers`.
+  for own in "$ROOT"/build/drivers/*.efi; do
+    [[ -f "$own" ]] || continue
+    log "Adding $(basename "$own")"
+    cp "$own" "$efi/OC/Drivers/"
+  done
 
   write_ssdts "$efi/OC/ACPI"
 

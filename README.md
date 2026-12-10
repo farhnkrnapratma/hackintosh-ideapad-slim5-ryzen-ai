@@ -73,6 +73,8 @@ make usb DEV=/dev/sdX        # erases /dev/sdX (asks for your password via pkexe
 │   ├── setup-toolchain.sh  MacKernelSDK + ld64 (cctools-port) for building kexts on Linux
 │   ├── gen_config.py       generates config.plist from OpenCore's Sample.plist
 │   └── recovery_info.py    gets URL + token from Apple, verifies the image
+├── drivers/
+│   └── FlashRuntimeMap/    UEFI driver: keeps the SPI flash window runtime-mapped (MIT OR Apache-2.0)
 ├── kexts/
 │   └── RealtekBTFirmware/  Bluetooth firmware loader, ported from Linux btrtl (GPL-2.0-or-later)
 ├── acpi/                   source of the generated SSDTs, for reference

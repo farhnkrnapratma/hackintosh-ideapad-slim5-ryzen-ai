@@ -21,7 +21,8 @@
 | GPU, Wi-Fi | Not ported. See [GPU and Wi-Fi feasibility](14-gpu-and-wifi-feasibility.md). |
 | Third/fourth USB | Boot-tested: still the crossed circle. boot.efi wanted ~2.7 GiB of contiguous low memory because the firmware marks big MMIO windows as runtime ([problem 3](11-booting-and-troubleshooting.md#problem-3-macos-base-system-still-shows-the-crossed-circle)). |
 | Fifth/sixth USB | `DevirtualiseMmio = true`. Boot-tested: boot.efi now works and the **kernel starts**, then panics after ~0.4 s on a firmware NVRAM read ([problem 4](11-booting-and-troubleshooting.md#problem-4-kernel-panic-about-04-s-after-start)). |
-| Seventh USB (current) | Minimal installer EFI + emulated NVRAM. **Not boot-tested yet.** |
+| Seventh USB | Minimal EFI + emulated NVRAM: OpenCore hangs loading `OpenVariableRuntimeDxe.efi`. |
+| Eighth USB (current) | Minimal EFI + `DevirtualiseMmio` + our `FlashRuntimeMap.efi`. **Not boot-tested yet.** |
 | macOS installed | No |
 
 ## How we got here
@@ -43,7 +44,8 @@
 15. Fourth flash. Boot test: still the crossed circle (`STOP 0x15`). The log showed boot.efi asking for 711967 pages; traced it to runtime-flagged MMIO windows.
 16. Fifth flash with `DevirtualiseMmio` enabled. Boot test: the memory problem is gone (2.5 GiB of MMIO devirtualised, slides 80-255 usable) and the macOS kernel starts, then panics at ~0.4 s uptime.
 17. Sixth flash with `OC_MINIMAL=1`: same panic, so the experimental kexts are not the cause. Filmed the panic: page fault on `0xFFD0C04C` from firmware runtime code (NVRAM read from the now-unmapped SPI flash).
-18. Seventh flash: emulated NVRAM (`OpenVariableRuntimeDxe`, `LoadEarly`).
+18. Seventh flash: emulated NVRAM (`OpenVariableRuntimeDxe`, `LoadEarly`). Boot test: OpenCore hangs while loading that driver.
+19. Wrote `FlashRuntimeMap.efi`, a UEFI driver that splits the 2 GiB MMIO descriptor so only the flash window stays runtime. Eighth flash with it (minimal EFI, no emulated NVRAM).
 
 ## Next steps
 
