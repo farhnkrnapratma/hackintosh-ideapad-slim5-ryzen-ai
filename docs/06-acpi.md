@@ -11,7 +11,7 @@ sudo cp /sys/firmware/acpi/tables/DSDT .
 iasl -d DSDT        # produces DSDT.dsl
 ```
 
-`build-usb.sh` does the same thing every build (one pkexec prompt) and warns if the paths below have changed, for example after a BIOS update.
+`build-usb.sh` does the same thing every build (one password prompt through `PRIV_CMD`) and warns if the paths below have changed, for example after a BIOS update.
 
 ## What the DSDT shows
 

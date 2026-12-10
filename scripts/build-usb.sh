@@ -12,7 +12,7 @@
 #    ./build-usb.sh recovery           macOS recovery download + HFS+ image
 #    ./build-usb.sh build              efi + recovery (touches no disk)
 #    ./build-usb.sh flash /dev/sdX     WIPE /dev/sdX and write the USB
-#                                      (asks for your password through pkexec)
+#                                      (asks for your password through $PRIV_CMD)
 #    ./build-usb.sh all                build, then pick the USB interactively
 #
 #  Our own kexts (build/kexts/*.kext, from `make kexts`) are added to the EFI
@@ -23,6 +23,8 @@
 #    MACOS_BOARD / MACOS_OS   default Tahoe: Mac-CFF7D910A743CAAF / latest
 #    EXTRA_BOOTARGS="npci=0x3000 ..."
 #    GITHUB_TOKEN             avoids GitHub API rate limits
+#    PRIV_CMD="sudo"          how to get root (default pkexec; also doas, please,
+#                             run0, "sudo -E", ...)
 # =============================================================================
 set -Eeuo pipefail
 
@@ -44,10 +46,19 @@ warn() { printf '%s[!]%s %s\n' "$c_y$c_b" "$c_0" "$*" >&2; }
 die()  { printf '%s[x]%s %s\n' "$c_r$c_b" "$c_0" "$*" >&2; exit 1; }
 trap 'die "Failed at line $LINENO: $BASH_COMMAND"' ERR
 
-priv() {  # run a command as root; the password prompt comes from pkexec (polkit)
+# How to get root: pkexec by default, override with PRIV_CMD (sudo, doas,
+# please, run0, "sudo -E", ...). Split into words so options work too.
+PRIV_CMD="${PRIV_CMD:-pkexec}"
+read -r -a PRIV <<< "$PRIV_CMD"
+
+need_priv() {
+  command -v "${PRIV[0]}" >/dev/null ||
+    die "PRIV_CMD='$PRIV_CMD' not found. Install it or set PRIV_CMD to sudo, doas, please, ..."
+}
+
+priv() {  # run a command as root
   if [[ $EUID -eq 0 ]]; then "$@"
-  elif command -v pkexec >/dev/null; then pkexec "$@"
-  else sudo "$@"; fi
+  else need_priv; "${PRIV[@]}" "$@"; fi
 }
 
 # -----------------------------------------------------------------------------
@@ -338,8 +349,9 @@ pick_usb() {
 
 cmd_flash() {
   if [[ $EUID -ne 0 ]]; then
-    log "Writing the USB needs root, asking for your password via pkexec..."
-    exec pkexec "$HERE/build-usb.sh" flash "$@"
+    need_priv
+    log "Writing the USB needs root, asking for your password via $PRIV_CMD..."
+    exec "${PRIV[@]}" "$HERE/build-usb.sh" flash "$@"
   fi
   [[ -f "$OUT/EFI/OC/config.plist" ]] || die "Nothing built yet. Run: $0 build"
   [[ -f "$OUT/BaseSystem.hfs" ]] || die "BaseSystem.hfs is missing. Run: $0 build"
@@ -406,8 +418,9 @@ EOF
 # the HFS+ partition and any opencore-*.txt boot logs.
 cmd_update_efi() {
   if [[ $EUID -ne 0 ]]; then
-    log "Updating the USB needs root, asking for your password via pkexec..."
-    exec pkexec "$HERE/build-usb.sh" update-efi "$@"
+    need_priv
+    log "Updating the USB needs root, asking for your password via $PRIV_CMD..."
+    exec "${PRIV[@]}" "$HERE/build-usb.sh" update-efi "$@"
   fi
   DEV="${1:-}"
   [[ -b "$DEV" ]] || die "Usage: $0 update-efi /dev/sdX"
@@ -434,7 +447,7 @@ case "${1:-}" in
   build)    cmd_build ;;
   flash) shift; cmd_flash "${1:-}" ;;
   update-efi) shift; cmd_update_efi "${1:-}" ;;
-  all)   [[ $EUID -ne 0 ]] || die "Run 'all' as a normal user; pkexec asks for root when flashing"
+  all)   [[ $EUID -ne 0 ]] || die "Run 'all' as a normal user; \$PRIV_CMD asks for root when flashing"
          cmd_build; cmd_flash ;;
   *) sed -n '3,/^# =====/p' "$0" | sed '$d'; exit 1 ;;
 esac

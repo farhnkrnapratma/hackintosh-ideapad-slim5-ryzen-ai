@@ -58,7 +58,7 @@ make usb DEV=/dev/sdX            # or: scripts/build-usb.sh flash /dev/sdX
 Run `make image` first; it builds everything the USB needs.
 
 
-1. Re-runs itself through **pkexec** if it isn't root.
+1. Re-runs itself through **`PRIV_CMD`** (default `pkexec`; `sudo`, `doas`, `please`, ... also work) if it isn't root.
 2. Refuses anything that isn't a USB disk, or that holds the running system.
 3. Shows the disk and asks you to type its name again.
 4. Unmounts, `wipefs`, `sgdisk --zap-all`.

@@ -57,7 +57,7 @@ On newer releases `policykit-1` is split into `polkitd` and `pkexec`. Install th
 | `mkfs.vfat` | dosfstools | the FAT32 EFI partition |
 | `lsblk`, `wipefs`, `blockdev`, `mount` | util-linux | finding and preparing the USB disk |
 | `uuidgen` | uuid-runtime | SMBIOS UUID |
-| `pkexec` | policykit-1 (or pkexec) | every step that needs root asks for your password through polkit. `sudo` is only a fallback. |
+| `pkexec` (default) | policykit-1 (or pkexec) | every step that needs root asks for your password through `PRIV_CMD`, `pkexec` unless you set it to `sudo`, `doas`, `please`, `run0`, ... (see [Root access](#root-access)) |
 
 ### Cross-building kexts
 
@@ -120,11 +120,21 @@ The GitHub API allows 60 unauthenticated requests per hour. If you rebuild from 
 make deps-check
 ```
 
-lists anything missing and prints the exact `pkexec apt-get install ...` line to fix it. `make toolchain` runs the same check first and stops with that command instead of installing anything on its own.
+lists anything missing and prints the exact `$PRIV_CMD apt-get install ...` line to fix it (it also warns if the `PRIV_CMD` tool itself isn't installed). `make toolchain` runs the same check first and stops with that command instead of installing anything on its own.
 
 ## Root access
 
-Only these steps need root, and each one asks through pkexec:
+Root steps go through `PRIV_CMD`, default `pkexec`. Override it with any tool that runs a command as root:
+
+```bash
+make usb DEV=/dev/sdb PRIV_CMD=sudo     # one command
+export PRIV_CMD=doas                    # whole shell session
+PRIV_CMD="sudo -E" make image           # with options
+```
+
+If the tool isn't installed, the scripts stop with a clear message instead of falling back silently.
+
+Only these steps need root:
 
 - installing missing packages
 - reading the live DSDT from `/sys/firmware/acpi/tables`

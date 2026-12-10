@@ -17,12 +17,17 @@ KEXTS   := kexts/RealtekBTFirmware
 LD64    := $(BUILD)/toolchain/bin/x86_64-apple-darwin-ld
 OUT     := $(BUILD)/out
 
+# How the scripts get root (password prompt). Default pkexec; for example
+#   make usb DEV=/dev/sdb PRIV_CMD=sudo      or      export PRIV_CMD=doas
+PRIV_CMD ?= pkexec
+export PRIV_CMD
+
 # command:package pairs checked by deps-check
 HOST_DEPS := \
   curl:curl unzip:unzip python3:python3 git:git make:make \
   iasl:acpica-tools sgdisk:gdisk mkfs.vfat:dosfstools lsblk:util-linux \
   uuidgen:uuid-runtime aria2c:aria2 dmg2img:dmg2img \
-  clang:clang clang++:clang ld64.lld:lld llvm-ar:llvm cmake:cmake pkexec:pkexec
+  clang:clang clang++:clang ld64.lld:lld llvm-ar:llvm cmake:cmake
 HOST_HEADERS := \
   /usr/include/uuid/uuid.h:uuid-dev \
   /usr/include/openssl/sha.h:libssl-dev
@@ -45,16 +50,20 @@ help:
 	@echo "  check             kext host tests, reuse lint, ocvalidate"
 	@echo "  clean             remove build outputs, keep downloads and the toolchain"
 	@echo "  distclean         remove everything in build/ except smbios.txt"
+	@echo ""
+	@echo "Root steps ask for a password through PRIV_CMD (default pkexec)."
+	@echo "Pick another one with e.g. PRIV_CMD=sudo, PRIV_CMD=doas, PRIV_CMD=please, PRIV_CMD=run0."
 
 deps-check:
 	@missing=(); \
 	for d in $(HOST_DEPS); do command -v $${d%%:*} >/dev/null || missing+=($${d#*:}); done; \
 	for d in $(HOST_HEADERS); do [[ -e $${d%%:*} ]] || missing+=($${d#*:}); done; \
 	command -v reuse >/dev/null || echo "note: 'reuse' not found (optional, for make check): uv tool install reuse"; \
+	command -v $(firstword $(PRIV_CMD)) >/dev/null || echo "note: PRIV_CMD='$(PRIV_CMD)' not found; install it or pick another (PRIV_CMD=sudo|doas|please|run0)"; \
 	if (($${#missing[@]})); then \
 	  echo "Missing host packages: $$(printf '%s\n' "$${missing[@]}" | sort -u | tr '\n' ' ')"; \
 	  echo "Install with:"; \
-	  echo "  pkexec apt-get install -y $$(printf '%s\n' "$${missing[@]}" | sort -u | tr '\n' ' ')"; \
+	  echo "  $(PRIV_CMD) apt-get install -y $$(printf '%s\n' "$${missing[@]}" | sort -u | tr '\n' ' ')"; \
 	  exit 1; \
 	else echo "All host dependencies are installed."; fi
 

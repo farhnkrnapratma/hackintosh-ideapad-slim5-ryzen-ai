@@ -15,7 +15,7 @@
 
 The full list of Linux host dependencies, with a one-line `apt install`, is in [Host requirements](02-host-requirements.md). `build-usb.sh` also checks for the basics and installs whatever is missing.
 
-Anything that needs root (installing packages, reading the DSDT, writing the USB) asks for your password with **pkexec**. `sudo` is only a fallback when pkexec is missing.
+Anything that needs root (installing packages, reading the DSDT, writing the USB) asks for your password through **`PRIV_CMD`**, which defaults to `pkexec`. Set it to whatever you use: `PRIV_CMD=sudo`, `PRIV_CMD=doas`, `PRIV_CMD=please`, `PRIV_CMD=run0`, or with options, `PRIV_CMD="sudo -E"`. It works as a make variable (`make usb DEV=/dev/sdb PRIV_CMD=sudo`) or an exported environment variable.
 
 ## Quick version
 

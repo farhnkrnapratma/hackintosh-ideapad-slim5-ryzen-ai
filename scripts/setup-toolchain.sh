@@ -34,7 +34,7 @@ for f in "${!need_files[@]}"; do [[ -e "$f" ]] || missing+=("${need_files[$f]}")
 if ((${#missing[@]})); then
   mapfile -t missing < <(printf '%s\n' "${missing[@]}" | sort -u)
   die "Missing host packages. Install them with:
-    pkexec apt-get install -y ${missing[*]}"
+    ${PRIV_CMD:-pkexec} apt-get install -y ${missing[*]}"
 fi
 
 mkdir -p "$T/src"

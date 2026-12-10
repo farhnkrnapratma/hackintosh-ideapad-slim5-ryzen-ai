@@ -54,7 +54,7 @@ The touchpad and battery reading are uncertain. See [Compatibility and limitatio
 ```bash
 make deps-check              # what's missing on this host (see docs/02-host-requirements.md)
 make image                   # toolchain, firmware, kexts, EFI, macOS recovery; touches no disks
-make usb DEV=/dev/sdX        # erases /dev/sdX (asks for your password via pkexec)
+make usb DEV=/dev/sdX        # erases /dev/sdX (asks for your password via $PRIV_CMD, default pkexec)
 ```
 
 `make help` lists every target.
