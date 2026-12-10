@@ -162,7 +162,7 @@ cfg["Misc"]["Debug"].update({
     "AppleDebug": True, "ApplePanic": True, "DisableWatchDog": True, "Target": 67,
 })
 cfg["Misc"]["Security"].update({
-    "AllowSetDefault": True, "BlacklistAppleUpdate": True, "ExposeSensitiveData": 6,
+    "AllowSetDefault": True, "BlacklistAppleUpdate": True, "ExposeSensitiveData": 7,
     "ScanPolicy": 0, "SecureBootModel": "Disabled", "Vault": "Optional",
 })
 cfg["Misc"]["Entries"] = []
@@ -205,8 +205,13 @@ cfg["PlatformInfo"]["UpdateSMBIOSMode"] = "Create"
 # ---------------------------------------------------------------- UEFI
 tmpl = dict(cfg["UEFI"]["Drivers"][0]) if cfg["UEFI"]["Drivers"] else {}
 drivers = []
-for name, early in (("OpenRuntime.efi", False), ("OpenHfsPlus.efi", False),
-                    ("ResetNvramEntry.efi", False)):
+# Emulated NVRAM. With DevirtualiseMmio the SPI flash window (0xFF000000+)
+# is no longer mapped for runtime use, and the firmware's own variable services
+# read NVRAM straight from it: the kernel then page-faults on 0xFFD0C04C.
+# OpenVariableRuntimeDxe serves variables from RAM instead, so that firmware
+# code never runs. Both it and OpenRuntime must load early, in this order.
+for name, early in (("OpenVariableRuntimeDxe.efi", True), ("OpenRuntime.efi", True),
+                    ("OpenHfsPlus.efi", False), ("ResetNvramEntry.efi", False)):
     if (oc / "Drivers" / name).exists():
         d = {k: (False if isinstance(v, bool) else "" if isinstance(v, str) else v)
              for k, v in tmpl.items()}

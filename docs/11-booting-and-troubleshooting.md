@@ -113,11 +113,24 @@ boot.efi got its kernel area, handed over to the kernel, and the kernel ran for 
 
 ## Problem 4: kernel panic about 0.4 s after start
 
-**What you see:** verbose text, then a panic screen ending in "Please go to https://panic.apple.com to report this panic". System uptime in the panic is ~0.43 s.
+**What you see:** verbose text, then a panic screen ending in "Please go to https://panic.apple.com to report this panic". System uptime in the panic is ~0.4 s. It also happens with `OC_MINIMAL=1` (no experimental kexts), so they are not the cause.
 
-**Status:** under investigation. The panic reason is at the top of the panic text, which scrolls off screen because the loaded-kext list is long. The panic was not saved to NVRAM either (`OC: Panic log does not exist` on the next boot), possibly because NVRAM writes don't work with `DevirtualiseMmio`. To capture it, film the screen with a phone while it boots and look for the `panic(cpu N caller 0x...)` line.
+**Panic (filmed with a phone, the header scrolls off quickly):**
+```
+Security policy loaded: Quarantine policy (Quarantine)
+panic(cpu 0 caller 0xffffff801e0d50da): Kernel trap at 0xffffff8022b74986, type = 14=page fault, registers:
+CR0: 0x0000000080010033, CR2: 0x00000000ffd0c04c, ...
+Fault CR2: 0x00000000ffd0c04c, Error code: 0x0000000000000000, Fault CPU: 0x0, PL: 0, VF: 1
+```
+The panic was not saved to NVRAM either (`OC: Panic log does not exist` on the next boot).
 
-To narrow it down, the USB was rebuilt with `OC_MINIMAL=1 make efi`, which turns off every kext that isn't needed to install and hasn't been tested here (RealtekBTFirmware, AMDACP70Mic, SimpleHDA, BlueToolFixup, VoodooI2C). If the panic goes away, one of those is the cause. The shorter kext list also leaves the panic header on screen.
+**What it means:** a read of physical address `0xFFD0C04C` faulted. That address sits in the SPI flash window at the top of the 2 GiB MMIO region that problem 3 devirtualised. The faulting RIP has no `mach_kernel` symbol: it is the firmware's runtime code, almost certainly its variable (NVRAM) service reading the variable store straight from flash. Once the region lost its runtime flag, macOS no longer maps it for runtime services, so the first NVRAM read crashes. This is the side effect problem 3 warned about.
+
+Whitelisting the region (`MmioWhitelist`) would bring the whole 2 GiB back into the kernel area and undo problem 3's fix.
+
+**Fix:** emulated NVRAM. `OpenVariableRuntimeDxe.efi` replaces the firmware's variable services with an in-memory implementation, so the firmware code that reads the flash never runs. As OpenCore's docs recommend, it loads first with `LoadEarly = true`, followed by `OpenRuntime.efi` also with `LoadEarly = true`; `LegacySchema` comes from `Sample.plist` and `ExposeSensitiveData` is 7.
+
+**Trade-off:** NVRAM changes made from macOS don't survive a reboot unless the LogoutHook script (`Utilities/LogoutHook/Launchd.command` in OpenCore) is installed later. During installation that means the laptop won't reboot into the installer's next stage by itself: pick the "macOS Installer" entry in the OpenCore menu manually after each reboot.
 
 ## Other entries in the picker
 

@@ -231,7 +231,7 @@ assemble_efi() {
   rm -rf "$efi"; mkdir -p "$efi/BOOT" "$efi/OC"/{ACPI,Drivers,Kexts,Tools,Resources}
   cp "$ocz/X64/EFI/BOOT/BOOTx64.efi" "$efi/BOOT/"
   cp "$ocz/X64/EFI/OC/OpenCore.efi"  "$efi/OC/"
-  for d in OpenRuntime.efi OpenHfsPlus.efi ResetNvramEntry.efi; do
+  for d in OpenVariableRuntimeDxe.efi OpenRuntime.efi OpenHfsPlus.efi ResetNvramEntry.efi; do
     cp "$ocz/X64/EFI/OC/Drivers/$d" "$efi/OC/Drivers/"
   done
   cp "$ocz/X64/EFI/OC/Tools/OpenShell.efi" "$efi/OC/Tools/" 2>/dev/null || true

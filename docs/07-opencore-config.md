@@ -26,7 +26,8 @@ The scripts always fetch the latest release, so these may move.
 
 | Driver | Why |
 |---|---|
-| `OpenRuntime.efi` | required by the Booter quirks |
+| `OpenVariableRuntimeDxe.efi` | emulated NVRAM, `LoadEarly`. Needed because `DevirtualiseMmio` unmaps the SPI flash the firmware reads variables from ([problem 4](11-booting-and-troubleshooting.md#problem-4-kernel-panic-about-04-s-after-start)) |
+| `OpenRuntime.efi` | required by the Booter quirks, `LoadEarly` after the NVRAM driver |
 | `OpenHfsPlus.efi` | reads the HFS+ "macOS Base System" partition |
 | `ResetNvramEntry.efi` | adds the "Reset NVRAM" entry |
 
