@@ -96,7 +96,26 @@ The size comes from the memory map. boot.efi maps every **runtime** region into 
 
 **Fix:** `Booter → Quirks → DevirtualiseMmio = true`. OpenCore's own comment for it: "Mark MMIO virtual memory regions as non-runtime to reduce the amount of virtual memory required by boot.efi". The slide analysis uses the same filter, so slides become available again. The next boot log should show `OCABC: MMIO devirt ...` lines for each region and a much smaller kernel area.
 
+**Result (confirmed on hardware):** the next boot log showed
+
+```
+OCABC: MMIO devirt 0x80000000 (0x80000 pages, 0x8000000000000001) skip 0
+OCABC: MMIO devirt 0x480000000 (0x20200 pages, 0x8000000000000001) skip 0
+OCABC: MMIO devirt end, saved 2623488 KB
+OCABC: Only 176/256 slide values are usable!
+OCABC: Valid slides - 80-255
+AAPL: #[EB|LOG:EXITBS:START]
+```
+
+boot.efi got its kernel area, handed over to the kernel, and the kernel ran for about 0.4 s before panicking (problem 4).
+
 **Possible side effect:** if the firmware needs one of those regions at runtime for NVRAM (the SPI flash usually sits near `0xFF000000`), writing NVRAM from macOS can panic. If that happens, add the region's base address to `Booter → MmioWhitelist`, or fall back to emulated NVRAM.
+
+## Problem 4: kernel panic about 0.4 s after start
+
+**What you see:** verbose text, then a panic screen ending in "Please go to https://panic.apple.com to report this panic". System uptime in the panic is ~0.43 s.
+
+**Status:** under investigation. The panic reason is at the top of the panic text, which scrolls off screen because the loaded-kext list is long. The panic was not saved to NVRAM either (`OC: Panic log does not exist` on the next boot), possibly because NVRAM writes don't work with `DevirtualiseMmio`. To capture it, film the screen with a phone while it boots and look for the `panic(cpu N caller 0x...)` line.
 
 ## Other entries in the picker
 
