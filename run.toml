@@ -1,0 +1,31 @@
+[deps]
+default = "make deps-check"
+
+[build]
+default = "make image"
+toolchain = "make toolchain"
+firmware = "make firmware"
+kexts = "make kexts"
+drivers = "make drivers"
+efi = "make efi"
+recovery = "make recovery"
+
+[usb]
+default = "make usb DEV=\"$DEV\""
+efi = "make usb-efi DEV=\"$DEV\""
+
+[check]
+default = "make check"
+
+[clean]
+default = "make clean"
+all = "make distclean"
+
+[help]
+default = "make help"
+
+[install]
+default = "bun install"
+
+[graph]
+default = "graphify update ."
