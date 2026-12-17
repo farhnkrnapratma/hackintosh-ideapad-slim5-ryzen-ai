@@ -1,5 +1,7 @@
 # Hackintosh: Ryzen AI 5 330 on a Lenovo IdeaPad Slim 5 14AKP10
 
+[![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org) [![Built with Nix](https://img.shields.io/badge/built_with-Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org) ![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)
+
 These are notes and scripts from trying to install **macOS Tahoe (26)** on a Lenovo IdeaPad Slim 5 14AKP10, a Zen 5 AMD laptop. Everything here was built and tested from Linux (Kali), without access to a Mac.
 
 > **Status: boots into macOS Tahoe Recovery.** Getting there took `DevirtualiseMmio`, a small UEFI driver of our own ([FlashRuntimeMap](drivers/FlashRuntimeMap)) and the standard recovery DMG. macOS itself is not installed yet. See [Status and next steps](docs/12-status-and-next-steps.md).
