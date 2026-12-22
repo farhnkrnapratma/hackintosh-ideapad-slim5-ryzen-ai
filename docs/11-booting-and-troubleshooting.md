@@ -1,6 +1,6 @@
 # 11. Booting and troubleshooting
 
-[← Previous: Building the USB](10-building-the-usb.md) · [Index](../README.md) · [Next: Status and next steps →](12-status-and-next-steps.md)
+[← Previous: Building the USB](10-building-the-usb.md) · [Index](README.md) · [Next: Status and next steps →](12-status-and-next-steps.md)
 
 ## Reading the logs
 

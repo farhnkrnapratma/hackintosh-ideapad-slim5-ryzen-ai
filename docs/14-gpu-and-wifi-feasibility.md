@@ -1,6 +1,6 @@
 # 14. GPU and Wi-Fi feasibility
 
-[← Previous: References](13-references.md) · [Index](../README.md)
+[← Previous: References](13-references.md) · [Index](README.md) · [Next: Repository layout →](15-repository-layout.md)
 
 The GPU and the Wi-Fi card are the two hardest drivers on this laptop. This page records what was measured on the machine and found in the source trees, so the "can we port it?" question has numbers behind it. Everything here was checked on December 10, 2026. Anything not verified is marked.
 
