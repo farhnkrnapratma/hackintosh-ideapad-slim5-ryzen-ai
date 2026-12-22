@@ -1,6 +1,6 @@
 # 8. Porting drivers
 
-[← Previous: OpenCore config](07-opencore-config.md) · [Index](../README.md) · [Next: Downloading the recovery image →](09-downloading-recovery.md)
+[← Previous: OpenCore config](07-opencore-config.md) · [Index](README.md) · [Next: Downloading the recovery image →](09-downloading-recovery.md)
 
 Several parts of this laptop have no macOS driver at all (see [Compatibility and limitations](04-compatibility-and-limitations.md)). This chapter is about writing those drivers ourselves.
 

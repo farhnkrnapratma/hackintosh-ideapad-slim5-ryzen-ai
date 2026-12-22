@@ -1,6 +1,6 @@
 # 1. Getting started
 
-[← Back to index](../README.md) · [Next: Host requirements →](02-host-requirements.md)
+[← Back to index](README.md) · [Next: Host requirements →](02-host-requirements.md)
 
 ## What you need
 

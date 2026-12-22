@@ -1,6 +1,6 @@
 # 4. Compatibility and limitations
 
-[← Previous: Hardware specs](03-hardware-specs.md) · [Index](../README.md) · [Next: Community projects →](05-community-projects.md)
+[← Previous: Hardware specs](03-hardware-specs.md) · [Index](README.md) · [Next: Community projects →](05-community-projects.md)
 
 Short version: this laptop is a poor hackintosh candidate. It might boot macOS, but several basic parts of a laptop will not work. Read this page before spending a weekend on it.
 
