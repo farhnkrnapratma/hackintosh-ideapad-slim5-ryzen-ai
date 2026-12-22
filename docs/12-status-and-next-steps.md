@@ -1,6 +1,6 @@
 # 12. Status and next steps
 
-[← Previous: Booting and troubleshooting](11-booting-and-troubleshooting.md) · [Index](../README.md) · [Next: References →](13-references.md)
+[← Previous: Booting and troubleshooting](11-booting-and-troubleshooting.md) · [Index](README.md) · [Next: References →](13-references.md)
 
 ## Where things stand (December 10, 2026)
 

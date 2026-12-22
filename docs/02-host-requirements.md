@@ -1,6 +1,6 @@
 # 2. Host requirements
 
-[← Previous: Getting started](01-getting-started.md) · [Index](../README.md) · [Next: Hardware specs →](03-hardware-specs.md)
+[← Previous: Getting started](01-getting-started.md) · [Index](README.md) · [Next: Hardware specs →](03-hardware-specs.md)
 
 Everything here runs on a Linux host. This page lists what that host needs, from a clean install until the USB stick is ready.
 

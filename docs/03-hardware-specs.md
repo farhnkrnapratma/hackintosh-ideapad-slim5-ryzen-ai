@@ -1,6 +1,6 @@
 # 3. Hardware specs
 
-[← Previous: Host requirements](02-host-requirements.md) · [Index](../README.md) · [Next: Compatibility and limitations →](04-compatibility-and-limitations.md)
+[← Previous: Host requirements](02-host-requirements.md) · [Index](README.md) · [Next: Compatibility and limitations →](04-compatibility-and-limitations.md)
 
 All of this was read from the running Linux system (`lscpu`, `lspci -nn`, `lsusb`, `dmidecode`, `/sys/firmware/acpi`). The IDs are what matters when you look for macOS drivers.
 

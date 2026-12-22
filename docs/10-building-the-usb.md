@@ -1,6 +1,6 @@
 # 10. Building the USB
 
-[← Previous: Downloading the recovery image](09-downloading-recovery.md) · [Index](../README.md) · [Next: Booting and troubleshooting →](11-booting-and-troubleshooting.md)
+[← Previous: Downloading the recovery image](09-downloading-recovery.md) · [Index](README.md) · [Next: Booting and troubleshooting →](11-booting-and-troubleshooting.md)
 
 ## The usual Linux method
 
