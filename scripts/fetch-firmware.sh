@@ -19,7 +19,7 @@ files=(
   "rtl8922au_fw.bin|rtl_bt/rtl8922au_fw.bin|112290ca9dc3985034f572594812f0deb8530dd031686461b55cac43a1c35a79"
   # upstream rtl8922au_config.bin is a symlink to this file
   "rtl8922au_config.bin|rtl_bt/rtl8761bu_config.bin|6c28a3f07c6a30ed208c4b64862a23f02b7d93543ea980edd24df16bab45095f"
-  "LICENCE.rtlwifi_firmware.txt|LICENSES/LICENCE.rtlwifi_firmware.txt|-"
+  "LICENCE.rtlwifi_firmware.txt|LICENSES/LICENCE.rtlwifi-firmware.txt|-"
 )
 
 mkdir -p "$DEST"
