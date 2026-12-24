@@ -15,4 +15,4 @@ This driver wraps `gBS->GetMemoryMap`. Because OpenCore installs its own overrid
 - `make` builds `build/drivers/FlashRuntimeMap.efi` with clang + lld-link
 - `make test` runs the host tests
 
-See [problem 4 in the troubleshooting chapter](../../docs/11-booting-and-troubleshooting.md#problem-4-kernel-panic-about-04-s-after-start).
+See [how the boot was fixed, step 2](../../docs/04-explanation/02-how-the-boot-was-fixed.md#step-2-the-firmwares-nvram-code-faulted).

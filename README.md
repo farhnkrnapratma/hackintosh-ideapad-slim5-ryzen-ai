@@ -1,41 +1,58 @@
 # Hackintosh: Ryzen AI 5 330 on a Lenovo IdeaPad Slim 5 14AKP10
 
-[![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org) [![Built with Nix](https://img.shields.io/badge/built_with-Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org) ![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)
+Scripts and notes for installing macOS Tahoe (26) on a Lenovo IdeaPad Slim 5 14AKP10, a Zen 5 AMD laptop, built entirely from Linux without a Mac. For tinkerers who own this laptop and want to experiment.
 
-These are notes and scripts from trying to install **macOS Tahoe (26)** on a Lenovo IdeaPad Slim 5 14AKP10, a Zen 5 AMD laptop. Everything here was built and tested from Linux (Kali), without access to a Mac.
+![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue) [![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org) [![Built with Nix](https://img.shields.io/badge/built_with-Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org)
 
-> **Status: boots into macOS Tahoe Recovery.** Getting there took `DevirtualiseMmio`, a small UEFI driver of our own ([FlashRuntimeMap](drivers/FlashRuntimeMap)) and the standard recovery DMG. macOS itself is not installed yet. See [Status and next steps](docs/12-status-and-next-steps.md).
+> **Status: boots into macOS Tahoe Recovery.** macOS itself is not installed yet. Wi-Fi, graphics acceleration and sleep will not work on this laptop; Bluetooth, audio and the microphones are built but untested. See [Before you start](docs/01-getting-started/01-before-you-start.md).
 
-**Drivers:** a Bluetooth firmware loader for the Realtek RTL8922A, ported from Linux. Its parser matches Linux byte for byte on the host, and it builds into a proper kext from Linux. Audio uses SimpleHDA in generic mode, downloaded at build time. Neither is hardware-tested yet. See [Porting drivers](docs/08-porting-drivers.md).
+## What you get
 
-## Should you try this?
+One command builds everything on Linux, and the stick boots the laptop into Recovery:
 
-Only for fun. Even if it boots, macOS runs without Wi-Fi, graphics acceleration or sleep on this laptop; Bluetooth and audio are untested. See [compatibility and limitations](docs/04-compatibility-and-limitations.md) and the [hardware specs](docs/03-hardware-specs.md).
+```text
+make image      →  build/out/EFI/                  OpenCore, kexts, SSDTs, config.plist (ocvalidate clean)
+                   build/out/com.apple.recovery.boot/  BaseSystem.dmg, verified against Apple's chunklist
+make usb DEV=…  →  USB stick: 2 GiB OPENCORE (EFI + recovery DMG) + HFS+ "macOS Base System"
+F12 → OPENCORE (dmg)  →  macOS Tahoe Recovery: Reinstall macOS, Disk Utility, Terminal, Safari
+```
 
 ## Quick start
 
 ```bash
-make deps-check              # what's missing on this host (see docs/02-host-requirements.md)
-make image                   # toolchain, firmware, kexts, EFI, macOS recovery; touches no disks
-make usb DEV=/dev/sdX        # erases /dev/sdX (asks for your password via $PRIV_CMD, default pkexec)
+git clone https://github.com/farhnkrnapratma/hackintosh-ideapad-slim5-ryzen-ai.git
+cd hackintosh-ideapad-slim5-ryzen-ai
+make deps-check              # lists missing packages and the command to install them
+make image                   # builds everything into build/; touches no disks
+make usb DEV=/dev/sdX        # ERASES /dev/sdX and writes the stick
 ```
 
-`make help` lists every target.
+Then disable Secure Boot, press F12 and pick **OPENCORE (dmg)**. [Build and boot the installer](docs/01-getting-started/02-build-and-boot-the-installer.md) walks through every step.
+
+## Features
+
+- **Built from Linux, no Mac needed.** The kexts are cross-built with Apple's own `ld64`, and the recovery image comes straight from Apple.
+- **One command, safe by default.** `make image` never touches a disk; `make usb` refuses anything that is not a USB stick and asks you to confirm.
+- **Config made for this laptop.** SSDTs come from its own DSDT, and `config.plist` is generated from OpenCore's sample and validated on every build.
+- **Boots where the usual method fails.** A small UEFI driver of our own, FlashRuntimeMap, gets Apple's boot loader past this firmware's memory map.
+- **Drivers ported from Linux.** A Bluetooth firmware loader that matches Linux byte for byte, and a microphone driver for the AMD audio coprocessor.
+- **Every step documented with its logs.** Each failure and its fix is written down, so you can follow or debug it.
 
 ## Documentation
 
-Start with [getting started](docs/01-getting-started.md); every chapter is listed in [`docs/`](docs/README.md).
+[The documentation](docs/README.md) has:
+
+- [Getting started](docs/01-getting-started/01-before-you-start.md): what works, what you need, and a step-by-step build.
+- [Guides](docs/02-guides/01-prepare-the-linux-host.md): prepare the host, download recovery, write the USB, read logs, troubleshoot, build the kexts.
+- [Reference](docs/03-reference/01-make-targets-and-settings.md): make targets, compatibility, OpenCore config, hardware, ACPI.
+- [Explanation](docs/04-explanation/01-why-this-laptop-is-hard.md): why this laptop is hard, how the boot was fixed, the drivers, status.
 
 ## Disclaimer
 
-macOS is licensed by Apple to run on Apple hardware. This repo is a personal experiment and documentation of the process. Nothing here is affiliated with Apple, Lenovo, AMD or the OpenCore project.
+macOS is licensed by Apple to run on Apple hardware. This repository is a personal experiment and a record of the process. It is not affiliated with Apple, Lenovo, AMD or the OpenCore project.
 
-## License
+## Contributing, security and license
 
-This repository is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-
-The exception is `kexts/RealtekBTFirmware/` (sources, tests and `Info.plist.in`). It ports code from Linux `drivers/bluetooth/btrtl.c` and stays under [GPL-2.0-or-later](LICENSES/GPL-2.0-or-later.txt). Its build files (`Makefile`, `tools/bin2c.py`) are MIT OR Apache-2.0.
-
-Per-file licensing follows the [REUSE](https://reuse.software) spec. Run `reuse lint` to check it.
-
-No firmware is stored in this repo. The Realtek Bluetooth firmware is downloaded from linux-firmware at build time under `LICENCE.rtlwifi_firmware.txt`, and only ends up inside the built kext, together with that licence. The macOS kernel headers come from acidanthera/MacKernelSDK (APSL) and are also downloaded at build time.
+- Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Security: [`SECURITY.md`](SECURITY.md).
+- License: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), except `kexts/RealtekBTFirmware/` sources, which port Linux code and stay [GPL-2.0-or-later](LICENSES/GPL-2.0-or-later.txt). No firmware is stored here; it is downloaded at build time. See [Repository layout](docs/03-reference/07-repository-layout.md#licensing).

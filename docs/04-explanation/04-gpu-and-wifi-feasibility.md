@@ -1,6 +1,4 @@
-# 14. GPU and Wi-Fi feasibility
-
-[← Previous: References](13-references.md) · [Index](README.md) · [Next: Repository layout →](15-repository-layout.md)
+# GPU and Wi-Fi feasibility
 
 The GPU and the Wi-Fi card are the two hardest drivers on this laptop. This page records what was measured on the machine and found in the source trees, so the "can we port it?" question has numbers behind it. Everything here was checked on December 10, 2026. Anything not verified is marked.
 
@@ -141,3 +139,11 @@ The MT7925 is the clear pick today: it is the only one with a maintained Tahoe d
 - [OpenIntelWireless/itlwm releases](https://github.com/OpenIntelWireless/itlwm/releases), [WTLWireless README and LICENSE](https://github.com/watchthelight-labs/WTLWireless), [FreeBSD rtw89](https://github.com/freebsd/freebsd-src/tree/main/sys/contrib/dev/rtw89)
 
 Not verified: which firmware files amdgpu actually loaded at boot (needs root), whether the itlwm `Airport` headers still match Tahoe, Tahoe support in MT7922/AX210 community drivers, and whether this laptop's Wi-Fi card is socketed rather than soldered.
+
+## See also
+
+- [Porting drivers](03-porting-drivers.md)
+
+---
+
+← [Porting drivers](03-porting-drivers.md) · [Index](../README.md) · [Status and next steps](05-status-and-next-steps.md) →
