@@ -4,7 +4,7 @@ set -euo pipefail
 
 repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 
-for hook in pre-commit commit-msg; do
+for hook in pre-commit commit-msg pre-push; do
   src="$repo_root/.githooks/$hook"
   dest="$repo_root/.git/hooks/$hook"
   [ -f "$src" ] || continue
