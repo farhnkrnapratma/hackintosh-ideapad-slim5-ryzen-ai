@@ -8,11 +8,11 @@ Read what OpenCore and Apple's `boot.efi` logged during a boot, and collect diag
 
 ## Read the OpenCore log from Linux
 
-Every boot leaves a file like `opencore-2026-12-10-080704.txt` in the root of the `OPENCORE` partition. With `AppleDebug` on, `boot.efi`'s own log is in it too, prefixed with `AAPL:`. The files are padded with NUL bytes, so strip them:
+Every boot leaves a file like `opencore-2026-12-10-080704.txt` in the root of the `OPENCORE` partition. With `AppleDebug` on, `boot.efi`'s own log is in it too, prefixed with `AAPL:`. The files are padded with NUL bytes, so strip them. This reads the newest log (`ls -t` sorts by time):
 
 ```bash
 sudo mount -o ro /dev/sdX1 /mnt
-tr -d '\000' < /mnt/opencore-*.txt > opencore.log
+tr -d '\000' < "$(ls -t /mnt/opencore-*.txt | head -n 1)" > opencore.log
 sudo umount /mnt
 ```
 
@@ -28,7 +28,7 @@ Search `opencore.log` for these patterns:
 | `AAPL: #[EB` | `boot.efi` progress; errors show as `Err(0x..)` |
 | `#[EB|STOP]` | where `boot.efi` gave up |
 
-Log files are capped at 256 KB, so a long boot can be cut off. If the interesting part is missing, read the previous log too.
+Log files are capped at 256 KB, so a long boot can be cut off. If the interesting part is missing, read the previous log too: `ls -t /mnt/opencore-*.txt` lists them, newest first.
 
 ## Collect diagnostics from Recovery
 
@@ -54,6 +54,12 @@ It prints one line per file and ends with `Done. Shut down, boot Linux, and read
 Booting Linux through OpenCore works, but OpenCore injects its SMBIOS and ACPI tables into it. Use the laptop's own F12 menu for Linux.
 
 **Reset NVRAM** is rarely needed, because this config rewrites `boot-args` on every boot. Use it when a change to `config.plist` seems to have no effect, or when the laptop's boot order gets mixed up. It may also reset the firmware boot order, so you may have to pick the drive with F12 again.
+
+## Troubleshooting
+
+- **`ambiguous redirect`:** `< /mnt/opencore-*.txt` matched more than one log. Every boot adds a file, so pick one, as in the command above.
+- **No `opencore-*.txt` on the partition:** only the DEBUG build of OpenCore writes logs. A USB built with `OC_BUILD=RELEASE` writes none; replace its `EFI/` with the default DEBUG build: `make usb-efi DEV=/dev/sdX` (keeps the recovery image). If the stick is a DEBUG build, the laptop did not start OpenCore at all: pick the USB stick in the F12 menu.
+- **`mount: /mnt: special device /dev/sdX1 does not exist`:** replace `sdX1` with the USB stick's first partition. `lsblk -o NAME,LABEL` shows it with the label `OPENCORE`.
 
 ## See also
 

@@ -19,7 +19,7 @@ make image        # the EFI image (make help lists the other targets)
 make usb DEV=/dev/sdX   # writes to a device: check DEV twice
 ```
 
-The layout is described in the README under [Repository layout](README.md#repository-layout). Driver code ported from Linux stays under its original license (GPL-2.0-or-later, see `REUSE.toml`).
+The layout is described in [Repository layout](docs/03-reference/07-repository-layout.md). Driver code ported from Linux stays under its original license (GPL-2.0-or-later, see `REUSE.toml`).
 
 ## Submitting changes
 

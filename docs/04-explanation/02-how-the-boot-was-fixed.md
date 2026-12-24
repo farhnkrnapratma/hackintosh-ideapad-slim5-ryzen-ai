@@ -2,6 +2,10 @@
 
 Why Apple's boot loader refused to start on this laptop, and the three changes that got it to Recovery: `DevirtualiseMmio`, the `FlashRuntimeMap` driver, and the standard DMG boot.
 
+## Prerequisites
+
+- None to read this page. The log lines it quotes are explained in [Read the boot logs](../02-guides/04-read-the-boot-logs.md), and the hardware background is in [Why this laptop is hard](01-why-this-laptop-is-hard.md).
+
 ## The usual Linux method
 
 Dortania's Linux instructions use one FAT32 partition with `EFI/` and `com.apple.recovery.boot/BaseSystem.dmg`. OpenCore boots the DMG directly; since macOS 11 this is also how Apple's own installers boot: `boot.efi` loads `BaseSystem.dmg` as a ramdisk and checks it against the chunklist.

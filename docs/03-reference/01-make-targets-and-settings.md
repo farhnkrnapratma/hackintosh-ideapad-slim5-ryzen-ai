@@ -2,6 +2,10 @@
 
 Every `make` target and every variable the scripts read.
 
+## Prerequisites
+
+- A Linux host with the build tools ([Prepare the Linux host](../02-guides/01-prepare-the-linux-host.md)). `make deps-check` lists the ones that are missing.
+
 ## Targets
 
 `make help` lists them:
