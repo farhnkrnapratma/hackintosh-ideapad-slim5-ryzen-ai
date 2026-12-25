@@ -9,7 +9,7 @@ const v = (s: string) => parseVersion(s)!;
 
 test("parses only zero-based dotted versions", () => {
   expect(v("v0.1.0-alpha.1")).toEqual({ minor: 1, patch: 0, pre: { label: "alpha", n: 1 } });
-  for (const bad of ["v1.0.0", "v0.1.0-alpha1", "v0.1.0-alpha.0", "v2026.12.22.4", "v0.01.0", "v0.1.0-dev.1"])
+  for (const bad of ["v1.0.0", "v1.0.0-alpha.1", "v2.3.4", "v0.1.0-alpha1", "v0.1.0-alpha.0", "v2026.12.22.4", "v0.01.0", "v0.1.0-dev.1"])
     expect(parseVersion(bad)).toBeNull();
 });
 
@@ -29,6 +29,7 @@ test("allows exactly one step", () => {
     ["0.1.0", "0.1.1"],
     ["0.1.0", "0.2.0-alpha.1"],
     ["0.1.3", "0.2.0"],
+    ["0.9.4", "0.10.0"],
   ];
   const bad = [
     ["0.1.0-alpha.1", "0.1.0-alpha.3"],
