@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-## [0.1.0-alpha.1] - 2026-12-25
+## [0.1.0-alpha.1] - 2027-01-02
 
 The first release: notes, ACPI patches, an OpenCore setup and build scripts for running macOS Tahoe (26) on a Lenovo IdeaPad Slim 5 14AKP10 (Ryzen AI 5 330), built and tested from Linux. It boots into macOS Tahoe Recovery; macOS itself is not installed yet.
 

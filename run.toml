@@ -32,4 +32,4 @@ default = "graphify update ."
 
 [release]
 default = "bun scripts/release-gate.ts"
-test = "bun test scripts/release-gate.test.ts"
+test = "bun test scripts/"
