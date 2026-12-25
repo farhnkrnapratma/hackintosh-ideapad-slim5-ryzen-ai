@@ -1,5 +1,7 @@
 # Contributing
 
+Everyone taking part in this project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 You need Linux, [Bun](https://bun.sh) and the build dependencies listed by `make deps-check`. [Nix](https://nixos.org) provides them with `nix develop`.

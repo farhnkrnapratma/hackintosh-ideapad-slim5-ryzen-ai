@@ -54,5 +54,6 @@ macOS is licensed by Apple to run on Apple hardware. This repository is a person
 ## Contributing, security and license
 
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Code of Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) (Contributor Covenant 3.0).
 - Security: [`SECURITY.md`](SECURITY.md).
 - License: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), except `kexts/RealtekBTFirmware/` sources, which port Linux code and stay [GPL-2.0-or-later](LICENSES/GPL-2.0-or-later.txt). No firmware is stored here; it is downloaded at build time. See [Repository layout](docs/03-reference/07-repository-layout.md#licensing).
