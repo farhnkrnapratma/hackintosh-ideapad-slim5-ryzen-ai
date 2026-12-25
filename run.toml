@@ -31,5 +31,5 @@ default = "bun install"
 default = "graphify update ."
 
 [release]
-check = "bun scripts/release-gate.ts"
+default = "bun scripts/release-gate.ts"
 test = "bun test scripts/release-gate.test.ts"

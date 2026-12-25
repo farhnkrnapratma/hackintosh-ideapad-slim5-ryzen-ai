@@ -24,7 +24,7 @@ The layout is described in [Repository layout](docs/03-reference/07-repository-l
 ## Submitting changes
 
 - Branch from `develop` as `feature/<name>` or `bugfix/<name>`. The repository uses [git-flow-next](https://git-flow.sh/), and `main` only receives releases and hotfixes.
-- Releases are tagged `v0.y.z[-alpha|beta|rc.N]` (ZeroVer: the major is always 0, never 1.0.0) with a signed annotated tag (`git tag -s`) on `main`, one step after the previous release and on a later day (Asia/Jakarta) unless the tag message starts with `hotfix:` and the merge names the `hotfix/` branch. Each version needs a dated section in `CHANGELOG.md`. The `pre-push` hook runs `run release check` on every `v*` tag you push.
+- Releases are tagged `v0.y.z[-alpha|beta|rc.N]` (ZeroVer: the major is always 0, never 1.0.0) with a signed annotated tag (`git tag -s`) on `main`, one step after the previous release and on a later day (Asia/Jakarta) unless the tag message starts with `hotfix:` and the merge names the `hotfix/` branch. Each version needs a dated section in `CHANGELOG.md`. The `pre-push` hook runs the release gate on every `v*` tag you push; run it by hand with `run release v0.1.0-alpha.1`.
 - Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org) format and sign them off with `git commit -s`. The `commit-msg` hook checks both.
 - Keep `make check` passing.
 
