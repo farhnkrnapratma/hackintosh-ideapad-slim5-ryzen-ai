@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# The repository has no CI, so release tags are checked here before they leave
+# the machine: signed, one step after the previous release, a later day than it
+# (Asia/Jakarta) unless it is a hotfix, and a dated CHANGELOG.md section.
+set -euo pipefail
+
+status=0
+while read -r local_ref local_sha _ _; do
+  case "$local_ref" in
+    refs/tags/v*) [[ $local_sha == *[!0]* ]] || continue ;; # skip tag deletions
+    *) continue ;;
+  esac
+  bun scripts/release-gate.ts "${local_ref#refs/tags/}" || status=1
+done
+exit "$status"

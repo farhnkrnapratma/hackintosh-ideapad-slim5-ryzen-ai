@@ -1,0 +1,29 @@
+version = 1
+SPDX-PackageName = "hackintosh-ideapad-slim5-ryzen-ai"
+SPDX-PackageDownloadLocation = "https://github.com/farhnkrnapratma/hackintosh-ideapad-slim5-ryzen-ai"
+
+# Default for the whole repository: dual MIT / Apache-2.0.
+# "closest" means an SPDX header inside a file wins over this annotation.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Farhan Kurnia Pratama"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+# Realtek Bluetooth kext: ported from Linux drivers/bluetooth/btrtl.c, so it
+# stays under the GPL. Later annotations take precedence over earlier ones.
+[[annotations]]
+path = [
+    "kexts/RealtekBTFirmware/src/**",
+    "kexts/RealtekBTFirmware/tests/**",
+    "kexts/RealtekBTFirmware/Info.plist.in",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Farhan Kurnia Pratama"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = ["kexts/RealtekBTFirmware/src/rtl_fw.c", "kexts/RealtekBTFirmware/src/rtl_fw.h"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2014 Endless Mobile, Inc.", "2026 Farhan Kurnia Pratama"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
